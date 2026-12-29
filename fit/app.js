@@ -190,7 +190,7 @@ function grow() {
 
 /* ---------- からだ・運動の詳細 ---------- */
 
-let vitalKey = 'hr', span = 'week', pick = 0, openId = null, mapOn = false, from = 'home', keptScroll = 0;
+let vitalKey = 'hr', span = 'week', pick = 0, openId = null, mapOn = true, from = 'home', keptScroll = 0;
 const guide = () => `<p>${host ? `心拍・睡眠・歩数・消費カロリーは、ヘルスケアから自動で入ります。血中酸素・ストレス・睡眠の深さは、Xiaomi から書き出したファイルで入ります。` : 'Xiaomi から書き出したファイルを選ぶと、心拍・睡眠・歩数・血中酸素・ストレスがまとめて入ります。'}</p>
   <div class="row">${viaShortcut ? '<button class="main" data-act="body-guide">設定の手順を見る</button>' : ''}<button class="${viaShortcut ? 'sub' : 'main'}" data-act="import">ファイルを選ぶ</button></div>
   <p class="note">選ぶのは、名前が <strong>hlth_center_fitness_data.csv</strong> で終わるファイルです。用意のしかたは「設定」にあります。</p>`;
@@ -217,6 +217,8 @@ function setPick(n, cols = U.series(body, vitalKey, span, today()).cols) {
   $('#scrub').setAttribute('aria-valuenow', pick); $('#scrub').setAttribute('aria-valuetext', cols[pick].label);
   $('#reading').innerHTML = U.reading(vitalKey, cols[pick], span);
 }
+// 圏外などで読めなかった地図は取り除き、ルートの線だけを残す
+document.addEventListener('error', e => { if (e.target.closest?.('.tiles')) e.target.remove(); }, true);
 let dragging = false;
 document.addEventListener('pointerdown', e => { if (e.target.closest('#scrub')) { dragging = true; scrub(e.clientX); } });
 document.addEventListener('pointermove', e => { if (dragging && $('#scrub')) scrub(e.clientX); });
@@ -258,7 +260,7 @@ function settings() {
       <li>Mi Fitness の「プロフィール」→「第三者データ」で、Strava（無料）と連携する</li>
       <li>運動のあと、ブラウザで strava.com を開き、その運動の「…」から「GPXをエクスポート」を選ぶ</li>
       <li>保存した GPX を、上のボタンから選ぶ。時刻の合う運動に自動で付きます</li>
-    </ol><p class="note">ルートは自宅の場所が分かる情報です。バックアップのファイルにも入るので、人に渡すときは気をつけてください。「地図を重ねる」を押したときだけ、その付近の地図画像を国土地理院から読み込みます。</p></details>
+    </ol><p class="note">ルートは自宅の場所が分かる情報です。バックアップのファイルにも入るので、人に渡すときは気をつけてください。ルートを表示すると、その付近の地図画像を国土地理院から読み込みます（「地図を消す」で止められます）。ルートや記録そのものは送りません。</p></details>
   </section>
   <section><h2>バックアップ</h2>
     <p>記録はこのスマホの中だけにあります。機種変更やデータ消去に備えて、ときどき書き出してください。</p>
@@ -461,7 +463,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.act) ACTS[d.act](b);
   else if (d.go) { view = d.go; picked = null; month = today().slice(0, 7); pickedWeek = 11; render(true); }
-  else if (d.open) { openId = d.open; mapOn = false; go('act'); }
+  else if (d.open) { openId = d.open; go('act'); }
   else if (d.vital) openVital(d.vital);
   else if (d.span) { span = d.span; pick = U.lastWith(U.series(body, vitalKey, span, today()).cols); render(); document.querySelector(`[data-span=${span}]`).focus(); }
   else if (d.edit) openForm(state.items.find(i => i.id === d.edit));

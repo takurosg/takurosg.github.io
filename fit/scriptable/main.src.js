@@ -86,7 +86,7 @@ async function openApp() {
 
 /* ---------- ウィジェット ---------- */
 
-const C = { track: '#bf3a1d', deep: '#96290f', sun: '#ffd23f', ink: '#5c1a08' };
+const C = { track: '#0c131c', deep: '#1f2b3b', fill: '#35e0ff', sun: '#c8ff4d', ink: '#03222b' };
 
 function capsule(ctx, x, y, w, h, color) {
   const p = new Path();
@@ -106,7 +106,7 @@ function pills(week, W, H, { numbers = false, mono = false, labels = true } = {}
     capsule(ctx, x, top, w, h, mono ? new Color('#808080') : new Color(C.deep, d.future ? .55 : 1));
     if (d.min) {
       const f = Math.max(w, h * Math.min(1, d.min / 60));
-      capsule(ctx, x, top + h - f, w, f, week.met && !mono ? new Color(C.sun) : white);
+      capsule(ctx, x, top + h - f, w, f, mono ? white : new Color(week.met ? C.sun : C.fill));
       if (numbers) {
         const s = d.min > 99 ? 10 : 13;
         ctx.setFont(Font.boldSystemFont(s)); ctx.setTextColor(new Color(C.ink)); ctx.setTextAlignedCenter();
