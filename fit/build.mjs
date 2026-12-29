@@ -8,7 +8,7 @@ const wrap = (name, file) => {
   const src = read(file).replace(/^import \* as \w+ from .*\n/gm, ''), names = [...src.matchAll(/^export (?:const|function) (\w+)/gm)].map(m => m[1]);
   return `const ${name} = (() => {\n${src.replace(/^export /gm, '')}\nreturn { ${names.join(', ')} };\n})();\n`;
 };
-const logic = wrap('L', 'logic.js') + wrap('B', 'body.js'), ui = wrap('U', 'bodyui.js');
+const logic = wrap('L', 'logic.js') + wrap('B', 'body.js'), ui = wrap('U', 'bodyui.js') + wrap('P', 'plan.js') + wrap('Q', 'planui.js');
 
 const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error(`見つからない: ${a}`); return s.replace(a, () => b); };
 let html = read('index.html');

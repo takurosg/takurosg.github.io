@@ -72,6 +72,39 @@
   </form>
 </dialog>
 
+<dialog class="sheet" id="me" aria-labelledby="me-title">
+  <form id="m-form" class="form" method="dialog" novalidate>
+    <header><h2 id="me-title">あなたのこと</h2><button type="button" class="plain" data-act="close-me">閉じる</button></header>
+    <div class="pair">
+      <label class="field">身長 cm<input id="m-height" type="number" inputmode="decimal" step="0.1" placeholder="例：170"></label>
+      <label class="field">体重 kg<input id="m-kg" type="number" inputmode="decimal" step="0.1" placeholder="例：65.0"></label>
+      <label class="field">生まれ年（西暦）<input id="m-born" type="number" inputmode="numeric" placeholder="例：1985"></label>
+    </div>
+    <fieldset class="chips three"><legend>性別（基礎代謝の計算に使います）</legend>
+      <label><input type="radio" name="sex" value="m"><span>男性</span></label>
+      <label><input type="radio" name="sex" value="f"><span>女性</span></label>
+      <label><input type="radio" name="sex" value="x"><span>答えない</span></label>
+    </fieldset>
+    <p class="note">このスマホの中だけに保存します。</p>
+    <p class="error" id="m-error" role="alert" hidden></p>
+    <footer><button type="submit" class="main">保存する</button></footer>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="weigh" aria-labelledby="weigh-title">
+  <form id="w-form" class="form" method="dialog" novalidate>
+    <header><h2 id="weigh-title">体重を記録</h2><button type="button" class="plain" data-act="close-weigh">閉じる</button></header>
+    <div class="minutes kilos">
+      <button type="button" data-kg="-0.1" aria-label="0.1kg減らす">−0.1</button>
+      <label><input id="w-kg" type="number" inputmode="decimal" step="0.1" aria-label="体重（kg）"><span>kg</span></label>
+      <button type="button" data-kg="0.1" aria-label="0.1kg増やす">＋0.1</button>
+    </div>
+    <p class="error" id="w-error" role="alert" hidden></p>
+    <label class="field">日付<input id="w-date" type="date" required></label>
+    <footer><button type="button" class="plain danger" id="w-del" data-act="unweigh" hidden>この日の体重を消す</button><button type="submit" class="main">保存する</button></footer>
+  </form>
+</dialog>
+
 <dialog id="done" aria-labelledby="done-title"><div id="done-body"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <input type="file" id="file" multiple hidden>

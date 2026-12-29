@@ -1,6 +1,8 @@
 import * as L from './logic.js';
 import * as B from './body.js';
 import * as U from './bodyui.js';
+import * as P from './plan.js';
+import * as Q from './planui.js';
 
 const KEY = 'fit.v1', BODY = 'fit.body.v1';
 // iPhone アプリ（ios/）や Scriptable（scriptable/main.src.js）の中で動いているときだけ存在する。保存先はそちらのファイルになる
@@ -110,7 +112,8 @@ function home() {
     ${weekPills(ws)}<p class="unit">数字は分。60分で満タン</p>
   </div>
   ${installCard()}
-  ${U.strip(body, today())}
+  ${Q.card(state, body, today())}
+  ${U.strip(body, today(), P.plan(state, body, today()).eat ? ['steps'] : [])}
   ${favs.length ? `<section><h2>いつものを1タップで記録</h2><div class="quick">${favs.map((f, k) => `<button data-fav="${k}"><span>${esc(L.nameOf(f))}</span><span><b>${f.min}</b> <small>分</small></span></button>`).join('')}</div></section>`
     : `<section><h2>週に何日、動きたい？</h2>${goalPicker(ws.goal)}<p class="note">少なめがおすすめです。毎日でなくても、週の目標を守れば「連続」は続きます。</p><div class="row"><button class="main" data-act="add">最初の1回を記録する</button></div></section>`}
   ${near.length ? `<section><h2>もうすぐ届く節目</h2><ul class="next">${near.map(m => `<li><div><span>${m.name}${L.stepLabel(m.id, m.next) ? `：${L.stepLabel(m.id, m.next)}` : ''}</span><small>${N(L.fmt(m.value))} / ${L.fmt(m.next)}${m.unit}</small></div><span class="bar"><i style="--w:${m.value / m.next * 100}%"></i></span></li>`).join('')}</ul></section>` : ''}
@@ -194,8 +197,9 @@ let vitalKey = 'hr', span = 'week', pick = 0, openId = null, mapOn = true, from 
 const guide = () => `<p>${host ? `心拍・睡眠・歩数・消費カロリーは、ヘルスケアから自動で入ります。血中酸素・ストレス・睡眠の深さは、Xiaomi から書き出したファイルで入ります。` : 'Xiaomi から書き出したファイルを選ぶと、心拍・睡眠・歩数・血中酸素・ストレスがまとめて入ります。'}</p>
   <div class="row">${viaShortcut ? '<button class="main" data-act="body-guide">設定の手順を見る</button>' : ''}<button class="${viaShortcut ? 'sub' : 'main'}" data-act="import">ファイルを選ぶ</button></div>
   <p class="note">選ぶのは、名前が <strong>hlth_center_fitness_data.csv</strong> で終わるファイルです。用意のしかたは「設定」にあります。</p>`;
+const planView = () => slim('今日の目安', '戻る') + Q.detail(state, body, today());
 const vitalsView = () => slim('からだ') + U.vitals(body, today(), guide());
-const vitalView = () => slim(U.METRICS[vitalKey].name, 'からだ') + U.vital(body, vitalKey, span, pick, today());
+const vitalView = () => slim(U.METRICS[vitalKey].name, '戻る') + U.vital(body, vitalKey, span, pick, today());
 function openVital(k) { vitalKey = k; span = k === 'hr' ? 'day' : 'week'; pick = U.lastWith(U.series(body, k, span, today()).cols); go('vital'); }
 function activityView() {
   const i = state.items.find(x => x.id === openId);
@@ -204,7 +208,7 @@ function activityView() {
   return `${slim(esc(L.nameOf(i)), '戻る', `<p class="sub1">${md(i.date)}（${dow(i.date)}）${time}</p>`)}${U.activity(i, body, { year: new Date().getFullYear(), born: state.born, map: mapOn })}
     <section><div class="row"><button class="sub" data-edit="${esc(i.id)}">記録を直す</button>${body.tracks[i.id] ? '<button class="plain" data-act="untrack">ルートを外す</button>' : ''}</div></section>`;
 }
-function go(next) { if (VIEWS[view] !== activityView && view !== 'vital') { from = view; keptScroll = scrollY; } view = next; render(true); }
+function go(next) { if (!['act', 'vital', 'plan'].includes(view)) { from = view; keptScroll = scrollY; } view = next; render(true); }
 function scrub(x) {
   const box = $('#scrub'), svg = box.firstElementChild, r = svg.getBoundingClientRect(), { cols } = U.series(body, vitalKey, span, today());
   setPick(Math.floor((x - r.left) / (r.width * svg.dataset.w) * cols.length), cols);
@@ -236,6 +240,7 @@ function settings() {
   const last = state.backupAt ? `最後の書き出し：${new Date(state.backupAt).toLocaleDateString('ja-JP')}` : 'まだ書き出していません。';
   return `${slim('設定')}
   <section><h2>目標</h2>${goalPicker(goal)}<p class="note">変更は今週から効きます。過去の週の達成はそのまま残ります。</p></section>
+  <section><h2>身長・体重</h2><p class="note">摂取カロリーや歩数の目安に使います。</p><div class="row"><button class="sub" data-act="me">身長・体重などを入れる</button></div></section>
   <section><h2>心拍ゾーン</h2><label class="field">生まれ年（西暦）<input id="born" type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear()}" value="${state.born || ''}" placeholder="例：1985"></label><p class="note">最大心拍（220−年齢）を見積もって、運動の強さを5段階に分けるために使います。</p></section>
   ${host ? `<section><h2>ヘルスケアとの連携</h2>
     <p>${host.linked ? (viaShortcut ? 'ショートカットが動くたびに、新しい運動を取り込みます。' : 'アプリを開くたびに、新しい運動を自動で取り込みます。') : 'バンドで測った運動を、iPhone の「ヘルスケア」経由で自動で記録します。'}</p>
@@ -271,11 +276,11 @@ function settings() {
 
 /* ---------- 描画 ---------- */
 
-const VIEWS = { home, log, body: vitalsView, grow, set: settings, vital: vitalView, act: activityView };
+const VIEWS = { home, log, body: vitalsView, grow, set: settings, vital: vitalView, act: activityView, plan: planView };
 let view = 'home';
 function render(top) {
   $('#view').innerHTML = VIEWS[view]();
-  for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === (view === 'vital' ? 'body' : view === 'act' ? from : view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === (['act', 'vital', 'plan'].includes(view) ? from : view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (top) { scrollTo(0, 0); $('#view').focus({ preventScroll: true }); }
 }
 let toastTimer;
@@ -363,6 +368,57 @@ function remove() {
   });
 }
 
+/* ---------- 身長・体重 ---------- */
+
+function setWeight(kg, date) {
+  const at = date === today() ? Date.now() : Math.max(L.toDate(date).getTime(), (body.days[date]?.weight?.[1] || 0) + 1);
+  return commitBody({ ...body, days: { ...body.days, [date]: { ...body.days[date], weight: [Math.round(kg * 10) / 10, at] } } });
+}
+const okKg = v => v >= 20 && v <= 300;
+function openMe() {
+  const w = P.latestWeight(body.days);
+  $('#m-form').reset();
+  $('#m-height').value = state.height || ''; $('#m-kg').value = w ? w.kg.toFixed(1) : ''; $('#m-born').value = state.born || '';
+  if (state.sex) document.querySelector(`#m-form [name=sex][value=${state.sex}]`).checked = true;
+  $('#m-error').hidden = true;
+  $('#me').showModal(); $('#me').scrollTop = 0;
+}
+$('#m-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const h = Number($('#m-height').value), kg = Number($('#m-kg').value), born = Number($('#m-born').value), sex = document.querySelector('#m-form [name=sex]:checked')?.value;
+  const bad = (msg, el) => { $('#m-error').textContent = msg; $('#m-error').hidden = false; el.focus(); };
+  if (!(h >= 100 && h <= 230)) return bad('身長を100〜230cmで入れてください', $('#m-height'));
+  if (!okKg(kg)) return bad('体重を20〜300kgで入れてください', $('#m-kg'));
+  const age = new Date().getFullYear() - born;
+  if (!(Number.isInteger(born) && age >= 5 && age <= 110)) return bad('生まれ年を西暦4けたで入れてください', $('#m-born'));
+  if (!sex) return bad('性別を選んでください（答えない、も選べます）', document.querySelector('#m-form [name=sex]'));
+  if (!commit({ ...state, height: Math.round(h * 10) / 10, born, sex })) return;
+  if (P.latestWeight(body.days)?.kg !== Math.round(kg * 10) / 10 && !setWeight(kg, today())) return;
+  $('#me').close(); render(); toast(age < 18 ? '保存しました。目安の計算は18歳以上が対象です' : '保存しました');
+});
+function openWeigh() {
+  const w = P.latestWeight(body.days);
+  $('#w-kg').value = (w?.kg || 60).toFixed(1);
+  $('#w-date').max = today(); $('#w-date').value = today();
+  $('#w-error').hidden = true; $('#w-del').hidden = !body.days[today()]?.weight;
+  $('#weigh').showModal();
+}
+$('#w-date').addEventListener('change', () => { const w = body.days[$('#w-date').value]?.weight; $('#w-del').hidden = !w; if (w) $('#w-kg').value = w[0].toFixed(1); });
+$('#w-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const kg = Number($('#w-kg').value), date = $('#w-date').value;
+  const bad = msg => { $('#w-error').textContent = msg; $('#w-error').hidden = false; };
+  if (!okKg(kg)) return bad('体重を20〜300kgで入れてください');
+  if (!date || date > today()) return bad('今日までの日付を選んでください');
+  const old = P.plan(state, body, today());
+  if (!setWeight(kg, date)) return;
+  $('#weigh').close();
+  if (view === 'vital') pick = U.lastWith(U.series(body, vitalKey, span, today()).cols);
+  render();
+  const p = P.plan(state, body, today());
+  toast(p.eat && old.eat && p.eat !== old.eat ? `体重を記録しました。目安は ${L.fmt(p.eat)}kcal になりました` : '体重を記録しました');
+});
+
 /* ---------- ファイル ---------- */
 
 async function backup() {
@@ -410,7 +466,8 @@ async function readFiles(files) {
     if (raw && Array.isArray(raw.items)) {
       const r = L.mergeBackup(next, raw), b = B.cleanBody(raw.body), ids = new Set(r.state.items.map(i => i.id)), mine = o => Object.fromEntries(Object.entries(o).filter(([k]) => ids.has(k)));
       next = r.state; added += r.added; known++;
-      if (!next.born && raw.born) next = { ...next, born: L.cleanState(raw).born };
+      const c = L.cleanState(raw);
+      for (const k of ['born', 'height', 'sex']) if (!next[k] && c[k]) next = { ...next, [k]: c[k], ...(k === 'height' ? { aim: c.aim } : {}) };
       days += Object.keys(b.days).length;
       nb = { ...nb, days: B.mergeDays(nb.days, b.days), tracks: { ...mine(b.tracks), ...nb.tracks }, hrs: B.addHrs(mine(b.hrs), nb.hrs) };
     }
@@ -441,7 +498,17 @@ const ACTS = {
   health: () => host.post('health', ''),
   import: () => { gpxFor = null; $('#file').click(); },
   install: async () => { const p = installPrompt; installPrompt = null; await p.prompt(); render(); },
-  back: () => { view = view === 'vital' ? 'body' : from; render(); scrollTo(0, view === from ? keptScroll : 0); },
+  back: () => { view = from; render(); scrollTo(0, keptScroll); },
+  plan: () => go('plan'),
+  me: openMe,
+  weigh: openWeigh,
+  'close-me': () => $('#me').close(),
+  'close-weigh': () => $('#weigh').close(),
+  unweigh: () => {
+    const was = body, date = $('#w-date').value, { weight: _, ...rest } = body.days[date];
+    if (!commitBody({ ...body, days: { ...body.days, [date]: rest } })) return;
+    $('#weigh').close(); render(); toast('体重の記録を消しました', '元に戻す', () => { if (commitBody(was)) render(); });
+  },
   map: () => { mapOn = !mapOn; render(); document.querySelector('[data-act=map]').focus(); },
   gpx: () => { gpxFor = openId; $('#file').click(); },
   untrack: () => {
@@ -459,12 +526,14 @@ const ACTS = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (!b) { if (e.target === $('#sheet')) $('#sheet').close(); if (e.target === $('#done')) $('#done').close(); return; }
+  if (!b) { if (e.target === $('#sheet')) $('#sheet').close(); for (const id of ['#done', '#me', '#weigh']) if (e.target === $(id)) $(id).close(); return; }
   const d = b.dataset;
   if (d.act) ACTS[d.act](b);
   else if (d.go) { view = d.go; picked = null; month = today().slice(0, 7); pickedWeek = 11; render(true); }
   else if (d.open) { openId = d.open; go('act'); }
   else if (d.vital) openVital(d.vital);
+  else if (d.aim) { if (commit({ ...state, aim: d.aim })) { render(); document.querySelector(`[data-aim=${d.aim}]`).focus(); } }
+  else if (d.kg) { $('#w-kg').value = Math.max(20, Math.min(300, (Number($('#w-kg').value) || 60) + Number(d.kg))).toFixed(1); $('#w-error').hidden = true; }
   else if (d.span) { span = d.span; pick = U.lastWith(U.series(body, vitalKey, span, today()).cols); render(); document.querySelector(`[data-span=${span}]`).focus(); }
   else if (d.edit) openForm(state.items.find(i => i.id === d.edit));
   else if (d.fav) { const f = L.favourites(state.items)[d.fav]; add(L.cleanItem({ type: f.type, name: f.name, min: f.min, date: today() })); }

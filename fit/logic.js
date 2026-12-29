@@ -25,7 +25,7 @@ const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ym
 
 /* ---------- 状態 ---------- */
 
-export const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0, born: 0 });
+export const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0, born: 0, height: 0, sex: '', aim: 'keep' });
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const pos = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? n : undefined; };
@@ -70,6 +70,9 @@ export function cleanState(raw) {
   s.backupAt = pos(raw.backupAt, 1e14) || 0;
   s.backupCount = pos(raw.backupCount, 1e7) || 0;
   s.born = Number.isInteger(raw.born) && raw.born >= 1900 && raw.born <= 2100 ? raw.born : 0;
+  s.height = pos(raw.height, 230) >= 100 ? Math.round(raw.height * 10) / 10 : 0;
+  s.sex = ['m', 'f', 'x'].includes(raw.sex) ? raw.sex : '';
+  s.aim = ['keep', 'lose', 'gain'].includes(raw.aim) ? raw.aim : 'keep';
   return s;
 }
 

@@ -24,6 +24,7 @@ const PATHS = {
   log: 'M4 6h16v14H4ZM4 10.5h16M8 3.5V7M16 3.5V7',
   grow: 'M4 20h16M7 20v-6M12 20V9M17 20V4',
   set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM9 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z',
+  weight: 'M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5ZM8 9.5a6 6 0 0 1 8 0l-2.5 3h-3Z',
   back: 'M15 5l-7 7 7 7',
 };
 export const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
@@ -40,13 +41,16 @@ export const METRICS = {
   rest: { name: '安静時心拍', unit: 'bpm', tone: 'hr', kind: 'dot' },
   spo2: { name: '血中酸素', unit: '%', tone: 'spo2', kind: 'range' },
   stress: { name: 'ストレス', unit: '', tone: 'stress', kind: 'range' },
+  weight: { name: '体重', unit: 'kg', tone: 'weight', kind: 'dot' },
 };
-const show = (k, v) => (k === 'sleep' ? hours(v) : `${L.fmt(v, 0)}${METRICS[k].unit ? `<small>${METRICS[k].unit}</small>` : ''}`);
-const say = (k, v) => (k === 'sleep' ? hoursText(v) : `${L.fmt(v, 0)}${METRICS[k].unit === '歩' ? '歩' : METRICS[k].unit && ` ${METRICS[k].unit}`}`);
+const dig = k => (k === 'weight' ? 1 : 0);
+const show = (k, v) => (k === 'sleep' ? hours(v) : `${L.fmt(v, dig(k))}${METRICS[k].unit ? `<small>${METRICS[k].unit}</small>` : ''}`);
+const say = (k, v) => (k === 'sleep' ? hoursText(v) : `${L.fmt(v, dig(k))}${METRICS[k].unit === '歩' ? '歩' : METRICS[k].unit && ` ${METRICS[k].unit}`}`);
 const rangeText = (k, u) => (k === 'sleep' ? `${f1(u.lo / 60)}〜${f1(u.hi / 60)}時間` : `${L.fmt(u.lo, 0)}〜${L.fmt(u.hi, 0)}`);
 const when = l => (l.ago === 0 ? '今日' : l.ago === 1 ? '昨日' : md(l.date));
 // 歩数と消費は1日の途中だと必ず少ないので、今日の分は比べない
-const comparable = (k, l) => !(['steps', 'kcal'].includes(k) && l.ago === 0);
+// 体重は「いつもより多い」と評価せず、数字だけを見せる
+const comparable = (k, l) => k !== 'weight' && !(['steps', 'kcal'].includes(k) && l.ago === 0);
 const against = (v, u) => (v < u.lo ? 'いつもより少なめ' : v > u.hi ? 'いつもより多め' : 'いつもどおり');
 const wordFor = (k, v, u) => ({ hr: 1, rest: 1, stress: 1, spo2: 1 }[k] ? against(v, u).replace('少なめ', '低め').replace('多め', '高め') : k === 'sleep' ? against(v, u).replace('少なめ', '短め').replace('多め', '長め') : against(v, u));
 
@@ -130,7 +134,7 @@ export function vitals(body, today, guide) {
     const l = map.sleep, s = days[l.date].sleep, u = B.usual(days, 'sleep', l.date);
     wide.push(`<button class="card wide t-sleep" data-vital="sleep"><span class="cap">${icon('sleep')}睡眠<em>${l.ago ? when(l) : '昨夜'}</em></span><span class="split"><span class="big">${hours(s.min)}</span>${s.bed && s.wake ? `<span class="aside">${hm(s.bed)} – ${hm(s.wake)}</span>` : ''}</span>${s.deep !== undefined ? stageBar(s) : spark(days, 'sleep', l.date)}${u ? `<span class="cmp">${wordFor('sleep', s.min, u)}</span>` : ''}</button>`);
   }
-  const small = ['steps', 'kcal', 'rest', 'spo2', 'stress'].filter(k => map[k]).map(k => {
+  const small = ['steps', 'kcal', 'rest', 'weight', 'spo2', 'stress'].filter(k => map[k]).map(k => {
     const l = map[k], u = comparable(k, l) && B.usual(days, k, l.date);
     return `<button class="card t-${METRICS[k].tone}" data-vital="${k}"><span class="cap">${icon(k)}${METRICS[k].name}</span><span class="big">${show(k, l.v)}</span>${spark(days, k, l.date)}<span class="cmp">${u ? wordFor(k, l.v, u) : when(l)}${u && l.ago ? `<em>${when(l)}</em>` : ''}</span></button>`;
   });
@@ -168,18 +172,18 @@ export function reading(k, c, span) {
   return `<span class="big">${main}</span><span class="sub2">${span === 'day' ? `${c.label} からの30分` : c.label}${METRICS[k].kind === 'range' ? `・平均 ${L.fmt(c.mid, 0)}` : ''}</span>`;
 }
 export function vitalPlot(body, k, span, pick, today) {
-  const { cols, ticks } = series(body, k, span, today), m = METRICS[k], u = span === 'day' ? null : B.usual(body.days, k, today);
+  const { cols, ticks } = series(body, k, span, today), m = METRICS[k], u = span === 'day' || k === 'weight' ? null : B.usual(body.days, k, today);
   return plot(cols, { kind: k === 'sleep' && !cols.some(c => c.parts) ? 'bar' : m.kind, tone: m.tone, pick, ticks, zero: ['bar', 'stack'].includes(m.kind), band: k === 'hr' ? null : u, unitOf: k === 'sleep' ? hoursAxis : undefined, h: 230 });
 }
 const ABOUT = {
   hr: '棒の上下が、その時間帯の最高と最低です。',
   rest: '落ち着いているときの心拍です。値が届いていない日は、30分平均がいちばん低かった値を使っています。',
   sleep: '起きた日の記録として数えます。',
-  steps: '', kcal: '運動や動作で使ったエネルギーです。何もしなくても使う分は含まないことがあります。',
+  steps: '', weight: '測っていない日は点がありません。朝など、同じ時間に測ると比べやすくなります。', kcal: '運動や動作で使ったエネルギーです。何もしなくても使う分は含まないことがあります。',
   spo2: '手首での測定は、着け方や動きで低く出ることがあります。', stress: '心拍のゆらぎからバンドが推定した、1〜100の値です。',
 };
 export function vital(body, k, span, pick, today) {
-  const m = METRICS[k], { cols, date } = series(body, k, span, today), u = B.usual(body.days, k, today);
+  const m = METRICS[k], { cols, date } = series(body, k, span, today), u = k === 'weight' ? null : B.usual(body.days, k, today);
   const vals = cols.filter(c => c.hi !== undefined), spans = Object.keys(SPANS).filter(s => s !== 'day' || k === 'hr');
   const avg = vals.length && vals.reduce((a, c) => a + c.mid, 0) / vals.length;
   const facts = [vals.length && [span === 'day' ? 'この日の平均' : '期間の平均', say(k, avg)], m.kind === 'range' ? vals.length && ['最高', say(k, Math.max(...vals.map(c => c.hi)))] : vals.length && ['最高', say(k, Math.max(...vals.map(c => c.mid)))], vals.length && ['最低', say(k, Math.min(...vals.map(c => (m.kind === 'range' ? c.lo : c.mid))))], u && [`いつもの範囲${k === 'hr' ? '（平均）' : ''}`, rangeText(k, u) + (k === 'sleep' ? '' : ` ${m.unit}`)]].filter(Boolean);
@@ -188,15 +192,15 @@ export function vital(body, k, span, pick, today) {
     <div id="scrub" role="slider" tabindex="0" aria-label="${m.name}のグラフ" aria-valuemin="0" aria-valuemax="${cols.length - 1}" aria-valuenow="${pick}" aria-valuetext="${cols[pick]?.label || ''}">${vitalPlot(body, k, span, pick, today)}</div>
     ${date && date !== today ? `<p class="note">${mdw(date)}の記録です。</p>` : ''}
     ${u && span !== 'day' && k !== 'hr' ? `<ul class="keys"><li><i class="usualkey"></i>いつもの範囲（直近28日の真ん中8割）</li></ul>` : ''}
-    ${k === 'sleep' && cols[pick]?.parts ? stageBar(cols[pick].parts) : ''}</section>
+    ${k === 'sleep' && cols[pick]?.parts ? stageBar(cols[pick].parts) : ''}${k === 'weight' ? '<div class="row"><button class="main" data-act="weigh">体重を記録</button></div>' : ''}</section>
   <section><dl class="facts">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${ABOUT[k] ? `<p class="note">${ABOUT[k]}</p>` : ''}
     <details><summary>表で見る</summary><table><tbody>${[...vals].reverse().map(c => `<tr><th>${c.label}</th><td>${m.kind === 'range' ? `${L.fmt(c.lo, 0)}–${L.fmt(c.hi, 0)}` : say(k, c.mid)}</td></tr>`).join('')}</tbody></table></details></section>`;
 }
 
 /* ---------- 今日の画面に出す小さな並び ---------- */
 
-export function strip(body, today) {
-  const got = ['steps', 'sleep', 'rest', 'hr', 'kcal'].map(k => [k, B.latest(body.days, k, today, 1)]).filter(([k, l]) => l && (l.ago === 0 || k === 'sleep')).slice(0, 3);
+export function strip(body, today, skip = []) {
+  const got = ['steps', 'sleep', 'rest', 'hr', 'kcal'].filter(k => !skip.includes(k)).map(k => [k, B.latest(body.days, k, today, 1)]).filter(([k, l]) => l && (l.ago === 0 || k === 'sleep')).slice(0, 3);
   if (!got.length) return '';
   return `<section><h2>今日のからだ</h2><div class="strip">${got.map(([k, l]) => `<button class="t-${METRICS[k].tone}" data-vital="${k}"><span class="cap">${icon(k)}${k === 'rest' ? '安静時' : METRICS[k].name}</span><span class="big">${k === 'sleep' ? `${Math.floor(l.v / 60)}:${two(Math.round(l.v % 60))}` : L.fmt(l.v, 0)}</span></button>`).join('')}</div></section>`;
 }

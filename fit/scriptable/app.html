@@ -39,7 +39,7 @@ h1, h2, h3, p, ol, ul, dl, dd, fieldset { margin: 0; padding: 0; }
 h2 { font-size: 19px; line-height: 1.35; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--bg); }
 b.n { font: 700 1.2em/1 var(--num); letter-spacing: .01em; }
 
 /* ---------- 上の帯（陸上トラック） ---------- */
@@ -144,7 +144,7 @@ h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 600; color: var(--soft); 
 .days label, .chips label { position: relative; } .days input, .chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .days span { display: flex; align-items: center; justify-content: center; height: 64px; border-radius: 32px; background: var(--fill); font: 700 26px/1 var(--num); }
 .days input:checked + span { background: var(--accent); color: var(--on-accent); }
-input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+.chips input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--bg); }
 details summary { min-height: 44px; padding: 10px 0; font-weight: 600; cursor: pointer; }
 details ol { padding-left: 1.4em; font-size: 15px; } details li { margin-bottom: 8px; } details p { font-size: 15px; margin-bottom: 8px; }
 section .row { margin-top: 12px; } section .note { margin-top: 8px; }
@@ -158,9 +158,9 @@ nav #add { width: 60px; height: 48px; margin: 0 auto; border-radius: 24px; backg
 /* ---------- 入力シート ---------- */
 dialog { border: 0; padding: 0; color: var(--ink); background: #0f151d; max-width: 620px; width: 100%; }
 dialog::backdrop { background: #04070bb8; }
-#sheet { margin: auto auto 0; max-height: 94dvh; border-radius: 26px 26px 0 0; overflow-y: auto; overscroll-behavior: contain; }
-#form { display: grid; gap: 16px; padding: 12px var(--gut) 0; }
-#form header { display: flex; align-items: center; justify-content: space-between; }
+#sheet, .sheet { margin: auto auto 0; max-height: 94dvh; border-radius: 26px 26px 0 0; overflow-y: auto; overscroll-behavior: contain; }
+#form, .form { display: grid; gap: 16px; padding: 12px var(--gut) 0; }
+#form header, .form header { display: flex; align-items: center; justify-content: space-between; }
 fieldset { border: 0; } legend { padding: 0; margin-bottom: 6px; font-size: 14px; color: var(--soft); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips legend { float: left; width: 100%; margin-bottom: 0; }
 .chips span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 15px; border-radius: 22px; background: var(--fill); font-size: 15px; font-weight: 600; }
@@ -175,8 +175,8 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-app
 .field { display: block; font-size: 14px; color: var(--soft); }
 .field input { display: block; width: 100%; height: 48px; margin-top: 4px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font-size: 16px; -webkit-appearance: none; appearance: none; }
 .error { color: var(--danger); font-weight: 600; text-align: center; }
-#form footer { position: sticky; bottom: 0; display: flex; gap: 14px; padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px)); background: #0f151d; }
-#form footer .main { flex: 1; background: var(--accent); color: var(--on-accent); }
+#form footer, .form footer { position: sticky; bottom: 0; display: flex; gap: 14px; padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px)); background: #0f151d; }
+#form footer .main, .form footer .main { flex: 1; background: var(--accent); color: var(--on-accent); }
 
 /* ---------- 保存したあと ---------- */
 #done { margin: auto auto 0; border-radius: 26px 26px 0 0; background: #101a26; color: var(--ink); overflow: hidden; }
@@ -242,7 +242,7 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-app
 .stages { display: flex; gap: 2px; height: 16px; } .stages i { border-radius: 4px; min-width: 3px; }
 .stagekeys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; list-style: none; font-size: 13px; color: var(--soft); } .stagekeys li { display: flex; align-items: center; gap: 6px; } .stagekeys i { width: 10px; height: 10px; border-radius: 3px; } .stagekeys b { margin-left: auto; color: var(--ink); font-weight: 600; }
 section > .stages { margin-top: 14px; } section > .stagekeys { margin-top: 10px; font-size: 14px; }
-.facts div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } .facts dt { color: var(--soft); } .facts dd { font-weight: 600; }
+.facts div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } .facts dt { min-width: 0; color: var(--soft); } .facts dd { font-weight: 600; }
 
 /* 運動の詳細 */
 .withmap .tiles { opacity: .62; }
@@ -262,6 +262,22 @@ section > .stages { margin-top: 14px; } section > .stagekeys { margin-top: 10px;
 .zbar { height: 18px; } .zbar i { display: block; width: var(--w); height: 100%; min-width: 2px; border-radius: 4px; background: var(--mark); } .splits .zbar i { opacity: .5; } .splits .zbar .best { opacity: 1; }
 .zbar .z0 { background: #5b2a44; } .zbar .z1 { background: #97345a; } .zbar .z2 { background: #d8436d; } .zbar .z3 { background: #ff7a94; } .zbar .z4 { background: #ffc6d0; }
 #born { max-width: 180px; }
+.t-weight { --c: #e8eef5; } .t-move { --c: var(--accent); }
+
+/* 今日の目安 */
+.plan { display: grid; gap: 16px; padding: 16px; border-radius: 22px; background: linear-gradient(160deg, #12303c, var(--fill) 55%); box-shadow: inset 0 0 0 1px #35e0ff2e; }
+.plan.setup p { font-size: 15px; } .plan.setup .main { justify-self: start; }
+.planmain { display: grid; gap: 8px; padding: 0; border: 0; background: none; text-align: left; } .planmain .big { font-size: 58px; } .planmain .cmp { color: var(--accent); }
+.goalbar { display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-size: 14px; font-weight: 600; } .goalbar .bar { grid-column: 1 / -1; background: var(--track-deep); } .goalbar .bar i { background: var(--c); } .goalbar .bar i.done { background: var(--sun); }
+.nums2 { font-size: 13px; font-weight: 400; color: var(--soft); } .nums2 b { font: 700 22px/1 var(--num); color: var(--ink); }
+.weighrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; } .weighrow b { font: 700 26px/1 var(--num); } .weighrow small { margin-left: 8px; font-weight: 400; color: var(--soft); }
+.planbig { display: grid; gap: 6px; margin-bottom: 8px; } .planbig .big { font-size: 52px; }
+.facts .sum { border-bottom: 0; } .facts .sum dt { color: var(--ink); font-weight: 600; } .facts .sum dd { color: var(--accent); } .facts dd { flex: none; margin: 0; white-space: nowrap; }
+.goalbar .bar i[style="--w:0%"] { min-width: 0; }
+.bmi { position: relative; height: 12px; margin: 16px 0 8px; border-radius: 6px; background: var(--track-deep); } .bmi i { position: absolute; top: 0; height: 100%; border-radius: 6px; background: var(--accent); opacity: .45; } .bmi u { position: absolute; top: -4px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); }
+.how { padding-left: 1.3em; font-size: 14px; } .how li { margin-bottom: 8px; }
+.kilos { grid-template-columns: 72px 1fr 72px; } .minutes input:focus-visible { outline: 0; box-shadow: 0 4px 0 -1px var(--accent); }
+.kilos input { width: 2.35em; max-width: 2.35em; font-size: 72px; } .kilos button { font-size: 20px; }
 .tiles { filter: invert(.93) hue-rotate(180deg) saturate(.55); }
 </style>
 </head>
@@ -319,6 +335,39 @@ section > .stages { margin-top: 14px; } section > .stagekeys { margin-top: 10px;
   </form>
 </dialog>
 
+<dialog class="sheet" id="me" aria-labelledby="me-title">
+  <form id="m-form" class="form" method="dialog" novalidate>
+    <header><h2 id="me-title">あなたのこと</h2><button type="button" class="plain" data-act="close-me">閉じる</button></header>
+    <div class="pair">
+      <label class="field">身長 cm<input id="m-height" type="number" inputmode="decimal" step="0.1" placeholder="例：170"></label>
+      <label class="field">体重 kg<input id="m-kg" type="number" inputmode="decimal" step="0.1" placeholder="例：65.0"></label>
+      <label class="field">生まれ年（西暦）<input id="m-born" type="number" inputmode="numeric" placeholder="例：1985"></label>
+    </div>
+    <fieldset class="chips three"><legend>性別（基礎代謝の計算に使います）</legend>
+      <label><input type="radio" name="sex" value="m"><span>男性</span></label>
+      <label><input type="radio" name="sex" value="f"><span>女性</span></label>
+      <label><input type="radio" name="sex" value="x"><span>答えない</span></label>
+    </fieldset>
+    <p class="note">このスマホの中だけに保存します。</p>
+    <p class="error" id="m-error" role="alert" hidden></p>
+    <footer><button type="submit" class="main">保存する</button></footer>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="weigh" aria-labelledby="weigh-title">
+  <form id="w-form" class="form" method="dialog" novalidate>
+    <header><h2 id="weigh-title">体重を記録</h2><button type="button" class="plain" data-act="close-weigh">閉じる</button></header>
+    <div class="minutes kilos">
+      <button type="button" data-kg="-0.1" aria-label="0.1kg減らす">−0.1</button>
+      <label><input id="w-kg" type="number" inputmode="decimal" step="0.1" aria-label="体重（kg）"><span>kg</span></label>
+      <button type="button" data-kg="0.1" aria-label="0.1kg増やす">＋0.1</button>
+    </div>
+    <p class="error" id="w-error" role="alert" hidden></p>
+    <label class="field">日付<input id="w-date" type="date" required></label>
+    <footer><button type="button" class="plain danger" id="w-del" data-act="unweigh" hidden>この日の体重を消す</button><button type="submit" class="main">保存する</button></footer>
+  </form>
+</dialog>
+
 <dialog id="done" aria-labelledby="done-title"><div id="done-body"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <input type="file" id="file" multiple hidden>
@@ -351,7 +400,7 @@ const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ym
 
 /* ---------- 状態 ---------- */
 
-const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0, born: 0 });
+const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0, born: 0, height: 0, sex: '', aim: 'keep' });
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const pos = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? n : undefined; };
@@ -396,6 +445,9 @@ function cleanState(raw) {
   s.backupAt = pos(raw.backupAt, 1e14) || 0;
   s.backupCount = pos(raw.backupCount, 1e7) || 0;
   s.born = Number.isInteger(raw.born) && raw.born >= 1900 && raw.born <= 2100 ? raw.born : 0;
+  s.height = pos(raw.height, 230) >= 100 ? Math.round(raw.height * 10) / 10 : 0;
+  s.sex = ['m', 'f', 'x'].includes(raw.sex) ? raw.sex : '';
+  s.aim = ['keep', 'lose', 'gain'].includes(raw.aim) ? raw.aim : 'keep';
   return s;
 }
 
@@ -780,6 +832,7 @@ function cleanDay(raw) {
   for (const [k, lo, hi] of [['spo2', 50, 100], ['stress', 1, 100]]) if (four(r[k], lo, hi)) d[k] = r[k];
   const hr = Object.entries(obj(r.hr)).filter(([k, v]) => ok(Number(k), 0, 1440 / SLOT - 1) && four(v, 25, 250));
   if (hr.length) d.hr = Object.fromEntries(hr);
+  if (Array.isArray(r.weight) && ok(r.weight[0], 20, 300) && ok(r.weight[1], 1e12, 1e14)) d.weight = [Math.round(r.weight[0] * 10) / 10, r.weight[1]]; // [kg, 測った時刻]
   const s = obj(r.sleep);
   if (ok(s.min, 10, 1440)) {
     d.sleep = { min: Math.round(s.min) };
@@ -810,6 +863,7 @@ function mergeDays(a, b) {
     const o = out[date] || {}, d = { ...o };
     for (const k of ['steps', 'kcal']) if (n[k]) d[k] = Math.max(n[k], o[k] || 0);
     if (n.rest) d.rest = n.rest;
+    if (n.weight && n.weight[1] >= (o.weight?.[1] || 0)) d.weight = n.weight;
     for (const k of ['spo2', 'stress']) if (n[k] && n[k][3] >= (o[k]?.[3] || 0)) d[k] = n[k];
     if (n.hr) { d.hr = { ...o.hr }; for (const [s, v] of Object.entries(n.hr)) if (v[3] >= (d.hr[s]?.[3] || 0)) d.hr[s] = v; }
     if (n.sleep) { const rich = s => s?.deep !== undefined; if (!o.sleep || rich(n.sleep) > rich(o.sleep) || (rich(n.sleep) === rich(o.sleep) && n.sleep.min >= o.sleep.min)) d.sleep = n.sleep; }
@@ -823,7 +877,7 @@ const band = list => [Math.min(...list), Math.max(...list), Math.round(sumOf(lis
 const group = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
 
 // 測定値の並び { hr: [[ms, bpm]], spo2: [[ms, %]], … } を1日ごとにまとめる
-function toDays({ hr = [], spo2 = [], stress = [], rest = [], steps = [], kcal = [], sleep = [] }) {
+function toDays({ hr = [], spo2 = [], stress = [], rest = [], steps = [], kcal = [], sleep = [], weight = [] }) {
   const days = {}, day = ms => { const k = L.ymd(new Date(ms)); return (days[k] ||= {}); };
   for (const list of group(hr, ([t]) => { const d = new Date(t); return `${L.ymd(d)} ${Math.floor((d.getHours() * 60 + d.getMinutes()) / SLOT)}`; }).values()) {
     const d = new Date(list[0][0]);
@@ -831,6 +885,7 @@ function toDays({ hr = [], spo2 = [], stress = [], rest = [], steps = [], kcal =
   }
   for (const [k, list] of [['spo2', spo2], ['stress', stress]]) for (const g of group(list, ([t]) => L.ymd(new Date(t))).values()) day(g[0][0])[k] = band(g.map(x => x[1]));
   for (const [t, v] of rest) day(t).rest = v;
+  for (const [t, v] of [...weight].sort((a, b) => a[0] - b[0])) day(t).weight = [v, t];
   for (const [k, list] of [['steps', steps], ['kcal', kcal]]) for (const [t, v] of list) { const d = day(t); d[k] = (d[k] || 0) + v; }
   for (const s of sleep) { const d = day(s.wake); if (!d.sleep || s.min > d.sleep.min) d.sleep = s; }
   return Object.fromEntries(Object.entries(days).map(([k, v]) => [k, cleanDay(v)]).filter(([, v]) => v));
@@ -857,7 +912,7 @@ function parseFitnessCSV(src) {
   const head = L.parseCSV(src.slice(0, src.indexOf('\n') + 1 || undefined))[0]?.map(h => h.trim().toLowerCase()) || [];
   const col = Object.fromEntries(['sid', 'key', 'time', 'value'].map(n => [n, head.indexOf(n)]));
   if (col.key < 0 || col.time < 0 || col.value < 0 || head.includes('category')) return null;
-  const s = { hr: [], spo2: [], stress: [], rest: [], sleep: [] }, sums = { steps: new Map(), kcal: new Map() };
+  const s = { hr: [], spo2: [], stress: [], rest: [], sleep: [], weight: [] }, sums = { steps: new Map(), kcal: new Map() };
   let used = 0;
   for (const r of L.parseCSV(src).slice(1)) {
     let v; try { v = JSON.parse(r[col.value]); } catch { continue; }
@@ -867,6 +922,7 @@ function parseFitnessCSV(src) {
     const ms = sec * 1000, add = (list, n, lo, hi) => { if (ok(Number(n), lo, hi)) { list.push([ms, Number(n)]); used++; } };
     if (key === 'heart_rate' || key === 'single_heart_rate') add(s.hr, v.bpm, 25, 250);
     else if (key === 'resting_heart_rate') add(s.rest, v.bpm, 25, 200);
+    else if (key === 'weight') add(s.weight, v.weight, 20, 300);
     else if (key === 'spo2' || key === 'single_spo2') add(s.spo2, v.spo2, 50, 100);
     else if (key === 'stress' || key === 'single_stress') add(s.stress, v.stress, 1, 100);
     else if (key === 'steps' || key === 'calories') {
@@ -893,7 +949,7 @@ function parseFitnessCSV(src) {
 /* ---------- ショートカットから届くヘルスケアの値 ---------- */
 
 // 「歩数の日時=」の後ろに日時が、「歩数の値=」の後ろに値が、1行に1つずつ同じ順番で並ぶ
-const MARK = /^[ \t]*(歩数|消費|心拍|睡眠|安静時心拍|血中酸素)の(日時|開始|終了|値)[ \t]*[=＝]/m;
+const MARK = /^[ \t]*(歩数|消費|心拍|睡眠|安静時心拍|血中酸素|体重)の(日時|開始|終了|値)[ \t]*[=＝]/m;
 const cut = text => { const m = MARK.exec(text); return m ? m.index : text.length; };
 const beforeSamples = text => text.slice(0, cut(text));
 const stage = s => (/deep|深/i.test(s) ? 'deep' : /rem|レム/i.test(s) ? 'rem' : /awake|覚醒|目覚/i.test(s) ? 'awake' : /bed|ベッド|就寝/i.test(s) ? 'bed' : /core|light|コア|浅/i.test(s) ? 'light' : 'asleep');
@@ -902,7 +958,7 @@ const union = list => { let n = 0, end = -Infinity; for (const [a, b] of [...lis
 function parseSamples(text) {
   const parts = text.slice(cut(text)).split(new RegExp(MARK.source, 'm')), got = {}, bad = [];
   for (let i = 1; i < parts.length; i += 3) (got[parts[i]] ||= {})[parts[i + 1] === '開始' ? '日時' : parts[i + 1]] = parts[i + 2].split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  const s = { hr: [], rest: [], spo2: [], steps: [], kcal: [], sleep: [] };
+  const s = { hr: [], rest: [], spo2: [], steps: [], kcal: [], sleep: [], weight: [] };
   const num = v => Number(/-?\d[\d,]*(\.\d+)?/.exec(v.normalize('NFKC'))?.[0].replace(/,/g, ''));
   let used = 0;
   for (const [name, g] of Object.entries(got)) {
@@ -911,9 +967,9 @@ function parseSamples(text) {
     if (at.length !== v.length || (name === '睡眠' && end.length !== at.length)) { bad.push(name); continue; }
     const t = at.map(L.parseWhen);
     if (name !== '睡眠') {
-      const list = s[{ 歩数: 'steps', 消費: 'kcal', 心拍: 'hr', 安静時心拍: 'rest', 血中酸素: 'spo2' }[name]];
+      const list = s[{ 歩数: 'steps', 消費: 'kcal', 心拍: 'hr', 安静時心拍: 'rest', 血中酸素: 'spo2', 体重: 'weight' }[name]];
       t.forEach((ms, i) => {
-        let n = num(v[i]); if (name === '血中酸素' && n <= 1) n *= 100; if (name === '消費' && /kj/i.test(v[i])) n /= 4.184;
+        let n = num(v[i]); if (name === '血中酸素' && n <= 1) n *= 100; if (name === '消費' && /kj/i.test(v[i])) n /= 4.184; if (name === '体重' && /lb|ポンド/i.test(v[i])) n *= .45359237;
         if (ms > 1e12 && n > 0) { list.push([ms, n]); used++; }
       });
       if (!list.length) bad.push(name);
@@ -1031,7 +1087,7 @@ function attachTrack(state, body, src, target) {
 const dayHr = d => { const v = Object.values(d?.hr || {}); return v.length ? { lo: Math.min(...v.map(x => x[0])), hi: Math.max(...v.map(x => x[1])), avg: Math.round(sumOf(v.map(x => x[2] * x[3])) / sumOf(v.map(x => x[3]))) } : null; };
 // 安静時心拍が届いていない日は、30分平均がいちばん低い値で代用する（12枠＝6時間ぶん以上ある日だけ）
 const restOf = d => { if (d?.rest) return d.rest; const v = Object.values(d?.hr || {}).filter(x => x[3] >= 2); return v.length >= 12 ? Math.round(Math.min(...v.map(x => x[2]))) : null; };
-const valueOf = (d, k) => (!d ? null : k === 'hr' ? dayHr(d)?.avg ?? null : k === 'rest' ? restOf(d) : k === 'sleep' ? d.sleep?.min ?? null : k === 'spo2' || k === 'stress' ? (d[k] ? Math.round(d[k][2]) : null) : d[k] ?? null);
+const valueOf = (d, k) => (!d ? null : k === 'hr' ? dayHr(d)?.avg ?? null : k === 'rest' ? restOf(d) : k === 'sleep' ? d.sleep?.min ?? null : k === 'spo2' || k === 'stress' ? (d[k] ? Math.round(d[k][2]) : null) : k === 'weight' ? d.weight?.[0] ?? null : d[k] ?? null);
 
 // いつもの範囲：その日より前の28日のうち、真ん中の8割。7日ぶん揃うまでは出さない
 function usual(days, k, date) {
@@ -1083,6 +1139,7 @@ const PATHS = {
   log: 'M4 6h16v14H4ZM4 10.5h16M8 3.5V7M16 3.5V7',
   grow: 'M4 20h16M7 20v-6M12 20V9M17 20V4',
   set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM9 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z',
+  weight: 'M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5ZM8 9.5a6 6 0 0 1 8 0l-2.5 3h-3Z',
   back: 'M15 5l-7 7 7 7',
 };
 const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
@@ -1099,13 +1156,16 @@ const METRICS = {
   rest: { name: '安静時心拍', unit: 'bpm', tone: 'hr', kind: 'dot' },
   spo2: { name: '血中酸素', unit: '%', tone: 'spo2', kind: 'range' },
   stress: { name: 'ストレス', unit: '', tone: 'stress', kind: 'range' },
+  weight: { name: '体重', unit: 'kg', tone: 'weight', kind: 'dot' },
 };
-const show = (k, v) => (k === 'sleep' ? hours(v) : `${L.fmt(v, 0)}${METRICS[k].unit ? `<small>${METRICS[k].unit}</small>` : ''}`);
-const say = (k, v) => (k === 'sleep' ? hoursText(v) : `${L.fmt(v, 0)}${METRICS[k].unit === '歩' ? '歩' : METRICS[k].unit && ` ${METRICS[k].unit}`}`);
+const dig = k => (k === 'weight' ? 1 : 0);
+const show = (k, v) => (k === 'sleep' ? hours(v) : `${L.fmt(v, dig(k))}${METRICS[k].unit ? `<small>${METRICS[k].unit}</small>` : ''}`);
+const say = (k, v) => (k === 'sleep' ? hoursText(v) : `${L.fmt(v, dig(k))}${METRICS[k].unit === '歩' ? '歩' : METRICS[k].unit && ` ${METRICS[k].unit}`}`);
 const rangeText = (k, u) => (k === 'sleep' ? `${f1(u.lo / 60)}〜${f1(u.hi / 60)}時間` : `${L.fmt(u.lo, 0)}〜${L.fmt(u.hi, 0)}`);
 const when = l => (l.ago === 0 ? '今日' : l.ago === 1 ? '昨日' : md(l.date));
 // 歩数と消費は1日の途中だと必ず少ないので、今日の分は比べない
-const comparable = (k, l) => !(['steps', 'kcal'].includes(k) && l.ago === 0);
+// 体重は「いつもより多い」と評価せず、数字だけを見せる
+const comparable = (k, l) => k !== 'weight' && !(['steps', 'kcal'].includes(k) && l.ago === 0);
 const against = (v, u) => (v < u.lo ? 'いつもより少なめ' : v > u.hi ? 'いつもより多め' : 'いつもどおり');
 const wordFor = (k, v, u) => ({ hr: 1, rest: 1, stress: 1, spo2: 1 }[k] ? against(v, u).replace('少なめ', '低め').replace('多め', '高め') : k === 'sleep' ? against(v, u).replace('少なめ', '短め').replace('多め', '長め') : against(v, u));
 
@@ -1189,7 +1249,7 @@ function vitals(body, today, guide) {
     const l = map.sleep, s = days[l.date].sleep, u = B.usual(days, 'sleep', l.date);
     wide.push(`<button class="card wide t-sleep" data-vital="sleep"><span class="cap">${icon('sleep')}睡眠<em>${l.ago ? when(l) : '昨夜'}</em></span><span class="split"><span class="big">${hours(s.min)}</span>${s.bed && s.wake ? `<span class="aside">${hm(s.bed)} – ${hm(s.wake)}</span>` : ''}</span>${s.deep !== undefined ? stageBar(s) : spark(days, 'sleep', l.date)}${u ? `<span class="cmp">${wordFor('sleep', s.min, u)}</span>` : ''}</button>`);
   }
-  const small = ['steps', 'kcal', 'rest', 'spo2', 'stress'].filter(k => map[k]).map(k => {
+  const small = ['steps', 'kcal', 'rest', 'weight', 'spo2', 'stress'].filter(k => map[k]).map(k => {
     const l = map[k], u = comparable(k, l) && B.usual(days, k, l.date);
     return `<button class="card t-${METRICS[k].tone}" data-vital="${k}"><span class="cap">${icon(k)}${METRICS[k].name}</span><span class="big">${show(k, l.v)}</span>${spark(days, k, l.date)}<span class="cmp">${u ? wordFor(k, l.v, u) : when(l)}${u && l.ago ? `<em>${when(l)}</em>` : ''}</span></button>`;
   });
@@ -1227,18 +1287,18 @@ function reading(k, c, span) {
   return `<span class="big">${main}</span><span class="sub2">${span === 'day' ? `${c.label} からの30分` : c.label}${METRICS[k].kind === 'range' ? `・平均 ${L.fmt(c.mid, 0)}` : ''}</span>`;
 }
 function vitalPlot(body, k, span, pick, today) {
-  const { cols, ticks } = series(body, k, span, today), m = METRICS[k], u = span === 'day' ? null : B.usual(body.days, k, today);
+  const { cols, ticks } = series(body, k, span, today), m = METRICS[k], u = span === 'day' || k === 'weight' ? null : B.usual(body.days, k, today);
   return plot(cols, { kind: k === 'sleep' && !cols.some(c => c.parts) ? 'bar' : m.kind, tone: m.tone, pick, ticks, zero: ['bar', 'stack'].includes(m.kind), band: k === 'hr' ? null : u, unitOf: k === 'sleep' ? hoursAxis : undefined, h: 230 });
 }
 const ABOUT = {
   hr: '棒の上下が、その時間帯の最高と最低です。',
   rest: '落ち着いているときの心拍です。値が届いていない日は、30分平均がいちばん低かった値を使っています。',
   sleep: '起きた日の記録として数えます。',
-  steps: '', kcal: '運動や動作で使ったエネルギーです。何もしなくても使う分は含まないことがあります。',
+  steps: '', weight: '測っていない日は点がありません。朝など、同じ時間に測ると比べやすくなります。', kcal: '運動や動作で使ったエネルギーです。何もしなくても使う分は含まないことがあります。',
   spo2: '手首での測定は、着け方や動きで低く出ることがあります。', stress: '心拍のゆらぎからバンドが推定した、1〜100の値です。',
 };
 function vital(body, k, span, pick, today) {
-  const m = METRICS[k], { cols, date } = series(body, k, span, today), u = B.usual(body.days, k, today);
+  const m = METRICS[k], { cols, date } = series(body, k, span, today), u = k === 'weight' ? null : B.usual(body.days, k, today);
   const vals = cols.filter(c => c.hi !== undefined), spans = Object.keys(SPANS).filter(s => s !== 'day' || k === 'hr');
   const avg = vals.length && vals.reduce((a, c) => a + c.mid, 0) / vals.length;
   const facts = [vals.length && [span === 'day' ? 'この日の平均' : '期間の平均', say(k, avg)], m.kind === 'range' ? vals.length && ['最高', say(k, Math.max(...vals.map(c => c.hi)))] : vals.length && ['最高', say(k, Math.max(...vals.map(c => c.mid)))], vals.length && ['最低', say(k, Math.min(...vals.map(c => (m.kind === 'range' ? c.lo : c.mid))))], u && [`いつもの範囲${k === 'hr' ? '（平均）' : ''}`, rangeText(k, u) + (k === 'sleep' ? '' : ` ${m.unit}`)]].filter(Boolean);
@@ -1247,15 +1307,15 @@ function vital(body, k, span, pick, today) {
     <div id="scrub" role="slider" tabindex="0" aria-label="${m.name}のグラフ" aria-valuemin="0" aria-valuemax="${cols.length - 1}" aria-valuenow="${pick}" aria-valuetext="${cols[pick]?.label || ''}">${vitalPlot(body, k, span, pick, today)}</div>
     ${date && date !== today ? `<p class="note">${mdw(date)}の記録です。</p>` : ''}
     ${u && span !== 'day' && k !== 'hr' ? `<ul class="keys"><li><i class="usualkey"></i>いつもの範囲（直近28日の真ん中8割）</li></ul>` : ''}
-    ${k === 'sleep' && cols[pick]?.parts ? stageBar(cols[pick].parts) : ''}</section>
+    ${k === 'sleep' && cols[pick]?.parts ? stageBar(cols[pick].parts) : ''}${k === 'weight' ? '<div class="row"><button class="main" data-act="weigh">体重を記録</button></div>' : ''}</section>
   <section><dl class="facts">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${ABOUT[k] ? `<p class="note">${ABOUT[k]}</p>` : ''}
     <details><summary>表で見る</summary><table><tbody>${[...vals].reverse().map(c => `<tr><th>${c.label}</th><td>${m.kind === 'range' ? `${L.fmt(c.lo, 0)}–${L.fmt(c.hi, 0)}` : say(k, c.mid)}</td></tr>`).join('')}</tbody></table></details></section>`;
 }
 
 /* ---------- 今日の画面に出す小さな並び ---------- */
 
-function strip(body, today) {
-  const got = ['steps', 'sleep', 'rest', 'hr', 'kcal'].map(k => [k, B.latest(body.days, k, today, 1)]).filter(([k, l]) => l && (l.ago === 0 || k === 'sleep')).slice(0, 3);
+function strip(body, today, skip = []) {
+  const got = ['steps', 'sleep', 'rest', 'hr', 'kcal'].filter(k => !skip.includes(k)).map(k => [k, B.latest(body.days, k, today, 1)]).filter(([k, l]) => l && (l.ago === 0 || k === 'sleep')).slice(0, 3);
   if (!got.length) return '';
   return `<section><h2>今日のからだ</h2><div class="strip">${got.map(([k, l]) => `<button class="t-${METRICS[k].tone}" data-vital="${k}"><span class="cap">${icon(k)}${k === 'rest' ? '安静時' : METRICS[k].name}</span><span class="big">${k === 'sleep' ? `${Math.floor(l.v / 60)}:${two(Math.round(l.v % 60))}` : L.fmt(l.v, 0)}</span></button>`).join('')}</div></section>`;
 }
@@ -1335,6 +1395,119 @@ function activity(item, body, { year, born, map }) {
 }
 
 return { clock, icon, METRICS, focus, vitals, SPANS, series, lastWith, reading, vitalPlot, vital, strip, route, paceText, activity };
+})();
+const P = (() => {
+// 身長・体重・最近の活動から、1日の目安（摂取カロリー・歩数・たんぱく質など）を出す。画面には依存しない。テストは plan.test.mjs。
+// どれも健康な大人向けの目安で、治療や食事制限のための数字ではない。
+
+const round = (n, step) => Math.round(n / step) * step;
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+
+// 記録した中でいちばん新しい体重。書き出しやヘルスケアの分も含め、測った時刻で決める
+function latestWeight(days) {
+  let best = null;
+  for (const [date, d] of Object.entries(days)) if (d.weight && (!best || date > best.date)) best = { date, kg: d.weight[0] };
+  return best;
+}
+function weightBefore(days, date, back) { // back 日以上前で、いちばん近い体重
+  const limit = L.addDays(date, -back), list = Object.keys(days).filter(k => days[k].weight && k <= limit).sort();
+  return list.length ? { date: list.at(-1), kg: days[list.at(-1)].weight[0] } : null;
+}
+
+// 基礎代謝：国立健康・栄養研究所の式（日本人のデータから作られたもの）。性別を答えない場合は男女の平均
+const bmr = (kg, cm, age, sex) => (0.0481 * kg + 0.0234 * cm - 0.0138 * age - (sex === 'm' ? 0.4235 : sex === 'f' ? 0.9708 : 0.69715)) * 1000 / 4.186;
+// 目標とする BMI の範囲（日本人の食事摂取基準 2025年版）
+const bmiRange = age => (age >= 65 ? [21.5, 24.9] : age >= 50 ? [20, 24.9] : [18.5, 24.9]);
+
+const recent = (days, k, today, n) => { const v = []; for (let i = 1; i <= n; i++) { const x = days[L.addDays(today, -i)]?.[k]; if (x) v.push(x); } return v; };
+
+function plan(state, body, today) {
+  const w = latestWeight(body.days), year = Number(today.slice(0, 4));
+  const need = [!state.height && 'height', !w && 'weight', !state.born && 'born', !state.sex && 'sex'].filter(Boolean);
+  if (need.length) return { need };
+  const age = year - state.born, cm = state.height, kg = w.kg;
+  if (age < 18) return { young: true, need: [] };
+  const [lo, hi] = bmiRange(age), m2 = (cm / 100) ** 2, bmi = kg / m2;
+  const base = bmr(kg, cm, age, state.sex);
+
+  // 1日の消費：直近7日の「運動や動作で使ったカロリー」の平均が3日分以上あれば実測、なければ活動量「低い」の係数 1.50
+  // 食べたものの消化に使う分（約1割）を足す
+  const act = recent(body.days, 'kcal', today, 7), measured = act.length >= 3, avgAct = measured ? mean(act) : 0;
+  const usual = measured ? Math.min(base * 2.5, Math.max(base * 1.3, (base + avgAct) / .9)) : base * 1.5;
+  const extra = measured ? Math.max(0, (body.days[today]?.kcal || 0) - avgAct) : 0; // 今日いつもより多く動いた分
+
+  // 低体重なら減量はすすめない。減らす場合も基礎代謝は下回らせない
+  const aim = state.aim === 'lose' && bmi < Math.max(lo, 18.5) ? 'keep' : state.aim;
+  const shift = aim === 'lose' ? -Math.min(500, usual * .15) : aim === 'gain' ? Math.min(300, usual * .1) : 0;
+  const eat = round(Math.max(base, usual + shift + extra), 10);
+
+  // 歩数：国の目安（成人 8,000・65歳以上 6,000）を上限の目標に、いまの平均から少しずつ増やす
+  const st = recent(body.days, 'steps', today, 14), avgSteps = st.length >= 3 ? mean(st) : 0, guide = age >= 65 ? 6000 : 8000;
+  const steps = !avgSteps ? guide : avgSteps >= guide ? Math.min(12000, round(avgSteps, 500)) : Math.min(guide, Math.max(3000, round(avgSteps + 1000, 500)));
+  const stepKm = cm * .45 / 1e5; // 歩幅はおよそ身長の45%
+  const burn = steps * stepKm * kg * .5; // 歩いて増える消費は、体重1kg・1kmあたり約0.5kcal
+
+  // たんぱく質：体重1kgあたり 1.0g、運動している週や減量中は 1.2g
+  const ws = L.weekStats(state, today), week = ws.by.get(ws.cur), active = (week?.count || 0) + (ws.by.get(L.addDays(ws.cur, -7))?.count || 0) >= 2;
+  const per = active || aim === 'lose' ? 1.2 : 1;
+  const old = weightBefore(body.days, w.date, 7), before = weightBefore(body.days, w.date, 1);
+  return {
+    need: [], kg, cm, age, date: w.date, stale: L.daysBetween(w.date, today), bmi: Math.round(bmi * 10) / 10, range: [lo, hi], healthy: [Math.ceil(lo * m2 * 10) / 10, Math.floor(hi * m2 * 10) / 10],
+    base: round(base, 10), usual: round(usual, 10), measured, avgAct: round(avgAct, 10), actDays: act.length, extra: round(extra, 10), shift: round(shift, 10), aim, aimHeld: aim !== state.aim, eat, floor: usual + shift + extra < base,
+    steps, stepsNow: body.days[today]?.steps || 0, avgSteps: round(avgSteps, 100), guide, stepKm: Math.round(steps * stepKm * 10) / 10, burn: round(burn, 10),
+    protein: Math.round(kg * per), per, moveNow: Math.round(week?.min || 0), moveGoal: 60, // 国のガイド：息が弾み汗をかく程度の運動を週60分以上
+   
+    diff: before && Math.round((kg - before.kg) * 10) / 10, diffFrom: before?.date, weekDiff: old && Math.round((kg - old.kg) * 10) / 10, weekFrom: old?.date,
+  };
+}
+
+return { latestWeight, weightBefore, bmr, bmiRange, plan };
+})();
+const Q = (() => {
+// 「今日の目安」の見た目。HTML の文字列を返すだけ。
+
+const n = v => L.fmt(v, 0);
+const md = s => { const d = L.toDate(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const ago = d => (d === 0 ? '今日' : d === 1 ? '昨日' : `${d}日前`);
+const signed = v => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${L.fmt(Math.abs(v))}`;
+const bar = (name, now, goal, unit, tone) => `<div class="goalbar t-${tone}"><span>${name}</span><span class="nums2"><b>${n(now)}</b> / ${n(goal)}${unit}</span><span class="bar"><i class="${now >= goal ? 'done' : ''}" style="--w:${Math.min(100, now / goal * 100)}%"></i></span></div>`;
+const AIMS = { keep: '保つ', lose: '減らす', gain: '増やす' };
+
+function card(state, body, today) {
+  const p = P.plan(state, body, today);
+  if (p.young) return '';
+  if (p.need.length) return `<section><h2>今日の目安</h2><div class="plan setup"><p>${p.need.length === 1 && p.need[0] === 'weight' ? '体重を記録すると' : '身長と体重を入れると'}、あなたに合った摂取カロリーと歩数が出ます。体重を記録するたびに変わります。</p><button class="main" data-act="me">${p.need.length === 4 ? '身長と体重を入れる' : '残りを入れる'}</button></div></section>`;
+  return `<section><h2>今日の目安</h2><div class="plan">
+    <button class="planmain" data-act="plan" aria-label="目安の内訳を見る"><span class="cap">摂取カロリー<em>内訳を見る ›</em></span><span class="big">${n(p.eat)}<small>kcal</small></span>${p.extra ? `<span class="cmp">今日は多めに動いた分、+${n(p.extra)} しています</span>` : ''}</button>
+    ${bar('歩数', p.stepsNow, p.steps, '歩', 'steps')}${bar('今週の運動', p.moveNow, p.moveGoal, '分', 'move')}
+    <div class="weighrow"><span>体重 <b>${L.fmt(p.kg)}</b>kg<small>${ago(p.stale)}</small></span><button class="sub" data-act="weigh">体重を記録</button></div></div>
+    ${p.stale >= 14 ? `<p class="note">${p.stale}日前の体重で計算しています。測り直すと目安も新しくなります。</p>` : ''}</section>`;
+}
+
+function detail(state, body, today) {
+  const p = P.plan(state, body, today);
+  if (p.need?.length) return `<section><p>足りない項目を入れると、目安が出ます。</p><div class="row"><button class="main" data-act="me">入力する</button></div></section>`;
+  if (p.young) return '<section><p>この計算は18歳以上の大人向けです。</p></section>';
+  const row = (a, b, c = '') => `<div class="${c}"><dt>${a}</dt><dd>${b}</dd></div>`, [lo, hi] = p.range, pos = v => Math.max(0, Math.min(100, (v - 15) / 20 * 100));
+  return `<section><div class="seg fill" role="group" aria-label="体重の目的">${Object.entries(AIMS).map(([k, v]) => `<button data-aim="${k}" aria-pressed="${k === state.aim}">${v}</button>`).join('')}</div>
+    ${p.aimHeld ? `<p class="note">いまの BMI は ${p.bmi} で、目標の範囲より低めです。減らす計算はせず、保つ目安を出しています。</p>` : ''}</section>
+  <section><h2>摂取カロリー</h2><p class="planbig"><span class="big">${n(p.eat)}<small>kcal</small></span></p>
+    <dl class="facts">${row('何もしなくても使う分（基礎代謝）', `${n(p.base)} kcal`)}${row(p.measured ? `ふだんの1日の消費（直近${p.actDays}日から）` : 'ふだんの1日の消費（活動少なめと仮定）', `${n(p.usual)} kcal`)}${p.shift ? row(p.aim === 'lose' ? 'ゆっくり減らす分' : 'ゆっくり増やす分', `${signed(p.shift)} kcal`) : ''}${p.extra ? row('今日いつもより動いた分', `+${n(p.extra)} kcal`) : ''}${row('今日の目安', `${n(p.eat)} kcal`, 'sum')}</dl>
+    ${p.floor ? '<p class="note">基礎代謝より少なくならないように止めています。</p>' : ''}${p.measured ? '' : '<p class="note">消費カロリーのデータが3日分たまると、あなたの実際の活動量で計算します。</p>'}</section>
+  <section class="t-steps"><h2>歩数</h2><p class="planbig"><span class="big">${n(p.steps)}<small>歩</small></span></p>
+    <p>${p.avgSteps ? (p.avgSteps >= p.guide ? `いまの平均は約${n(p.avgSteps)}歩。このペースを保つ目安です。` : `いまの平均は約${n(p.avgSteps)}歩。${n(p.guide)}歩に向けて、少しずつ増やす目安です。`) : `大人の目安とされる${n(p.guide)}歩です。歩数がたまると、あなたの平均に合わせて変わります。`}</p>
+    <p class="note">いまの身長と体重だと、約${L.fmt(p.stepKm)}km・${n(p.burn)}kcal にあたります。</p></section>
+  <section><h2>たんぱく質と運動</h2><dl class="facts">${row(`たんぱく質（体重1kgあたり${p.per}g）`, `${p.protein} g`)}${row('今週の運動', `${n(p.moveNow)} / ${p.moveGoal} 分`)}</dl><p class="note">${p.per > 1 ? '運動や減量をしている時期なので、多めにしています。' : '運動を続けると、1kgあたり1.2gに増えます。'}運動は、息が弾んで汗をかくくらいのものを週${p.moveGoal}分以上が目安です。</p></section>
+  <section><h2>体重と BMI</h2><p class="planbig"><span class="big">${L.fmt(p.kg)}<small>kg</small></span><span class="sub2">${md(p.date)}に記録${p.weekFrom ? `・${md(p.weekFrom)}から ${signed(p.weekDiff)}kg` : p.diffFrom ? `・${md(p.diffFrom)}から ${signed(p.diff)}kg` : ''}</span></p>
+    <div class="bmi" role="img" aria-label="BMI ${p.bmi}。目標の範囲は${lo}から${hi}"><i style="left:${pos(lo)}%;width:${pos(hi) - pos(lo)}%"></i><u style="left:${pos(p.bmi)}%"></u></div>
+    <dl class="facts">${row('BMI', p.bmi)}${row(`目標の範囲（${p.age}歳）`, `${lo}〜${hi}`)}${row(`${L.fmt(p.cm)}cm での体重の範囲`, `${L.fmt(p.healthy[0])}〜${L.fmt(p.healthy[1])} kg`)}</dl>
+    <div class="row"><button class="main" data-act="weigh">体重を記録</button><button class="sub" data-vital="weight">推移を見る</button></div></section>
+  <section><details><summary>計算のしかた</summary><ul class="how"><li>基礎代謝は、国立健康・栄養研究所が日本人のデータから作った式で出しています。</li><li>ふだんの消費は、基礎代謝に、活動で使ったカロリーの平均と消化に使う分（約1割）を足したものです。</li><li>「減らす」は消費の15%（最大500kcal）を引き、「増やす」は10%（最大300kcal）を足します。</li><li>BMI の範囲は、日本人の食事摂取基準（2025年版）のものです。</li><li>歩数（成人8,000歩、65歳以上6,000歩）と運動時間は、厚生労働省の「身体活動・運動ガイド2023」のものです。</li></ul></details>
+    <p class="note">健康な大人向けの目安で、個人差があります。妊娠中・授乳中の方、持病や食事の制限がある方は、医師や管理栄養士の指示を優先してください。</p>
+    <div class="row"><button class="sub" data-act="me">身長などを直す</button></div></section>`;
+}
+
+return { AIMS, card, detail };
 })();
 
 const KEY = 'fit.v1', BODY = 'fit.body.v1';
@@ -1445,7 +1618,8 @@ function home() {
     ${weekPills(ws)}<p class="unit">数字は分。60分で満タン</p>
   </div>
   ${installCard()}
-  ${U.strip(body, today())}
+  ${Q.card(state, body, today())}
+  ${U.strip(body, today(), P.plan(state, body, today()).eat ? ['steps'] : [])}
   ${favs.length ? `<section><h2>いつものを1タップで記録</h2><div class="quick">${favs.map((f, k) => `<button data-fav="${k}"><span>${esc(L.nameOf(f))}</span><span><b>${f.min}</b> <small>分</small></span></button>`).join('')}</div></section>`
     : `<section><h2>週に何日、動きたい？</h2>${goalPicker(ws.goal)}<p class="note">少なめがおすすめです。毎日でなくても、週の目標を守れば「連続」は続きます。</p><div class="row"><button class="main" data-act="add">最初の1回を記録する</button></div></section>`}
   ${near.length ? `<section><h2>もうすぐ届く節目</h2><ul class="next">${near.map(m => `<li><div><span>${m.name}${L.stepLabel(m.id, m.next) ? `：${L.stepLabel(m.id, m.next)}` : ''}</span><small>${N(L.fmt(m.value))} / ${L.fmt(m.next)}${m.unit}</small></div><span class="bar"><i style="--w:${m.value / m.next * 100}%"></i></span></li>`).join('')}</ul></section>` : ''}
@@ -1529,8 +1703,9 @@ let vitalKey = 'hr', span = 'week', pick = 0, openId = null, mapOn = true, from 
 const guide = () => `<p>${host ? `心拍・睡眠・歩数・消費カロリーは、ヘルスケアから自動で入ります。血中酸素・ストレス・睡眠の深さは、Xiaomi から書き出したファイルで入ります。` : 'Xiaomi から書き出したファイルを選ぶと、心拍・睡眠・歩数・血中酸素・ストレスがまとめて入ります。'}</p>
   <div class="row">${viaShortcut ? '<button class="main" data-act="body-guide">設定の手順を見る</button>' : ''}<button class="${viaShortcut ? 'sub' : 'main'}" data-act="import">ファイルを選ぶ</button></div>
   <p class="note">選ぶのは、名前が <strong>hlth_center_fitness_data.csv</strong> で終わるファイルです。用意のしかたは「設定」にあります。</p>`;
+const planView = () => slim('今日の目安', '戻る') + Q.detail(state, body, today());
 const vitalsView = () => slim('からだ') + U.vitals(body, today(), guide());
-const vitalView = () => slim(U.METRICS[vitalKey].name, 'からだ') + U.vital(body, vitalKey, span, pick, today());
+const vitalView = () => slim(U.METRICS[vitalKey].name, '戻る') + U.vital(body, vitalKey, span, pick, today());
 function openVital(k) { vitalKey = k; span = k === 'hr' ? 'day' : 'week'; pick = U.lastWith(U.series(body, k, span, today()).cols); go('vital'); }
 function activityView() {
   const i = state.items.find(x => x.id === openId);
@@ -1539,7 +1714,7 @@ function activityView() {
   return `${slim(esc(L.nameOf(i)), '戻る', `<p class="sub1">${md(i.date)}（${dow(i.date)}）${time}</p>`)}${U.activity(i, body, { year: new Date().getFullYear(), born: state.born, map: mapOn })}
     <section><div class="row"><button class="sub" data-edit="${esc(i.id)}">記録を直す</button>${body.tracks[i.id] ? '<button class="plain" data-act="untrack">ルートを外す</button>' : ''}</div></section>`;
 }
-function go(next) { if (VIEWS[view] !== activityView && view !== 'vital') { from = view; keptScroll = scrollY; } view = next; render(true); }
+function go(next) { if (!['act', 'vital', 'plan'].includes(view)) { from = view; keptScroll = scrollY; } view = next; render(true); }
 function scrub(x) {
   const box = $('#scrub'), svg = box.firstElementChild, r = svg.getBoundingClientRect(), { cols } = U.series(body, vitalKey, span, today());
   setPick(Math.floor((x - r.left) / (r.width * svg.dataset.w) * cols.length), cols);
@@ -1571,6 +1746,7 @@ function settings() {
   const last = state.backupAt ? `最後の書き出し：${new Date(state.backupAt).toLocaleDateString('ja-JP')}` : 'まだ書き出していません。';
   return `${slim('設定')}
   <section><h2>目標</h2>${goalPicker(goal)}<p class="note">変更は今週から効きます。過去の週の達成はそのまま残ります。</p></section>
+  <section><h2>身長・体重</h2><p class="note">摂取カロリーや歩数の目安に使います。</p><div class="row"><button class="sub" data-act="me">身長・体重などを入れる</button></div></section>
   <section><h2>心拍ゾーン</h2><label class="field">生まれ年（西暦）<input id="born" type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear()}" value="${state.born || ''}" placeholder="例：1985"></label><p class="note">最大心拍（220−年齢）を見積もって、運動の強さを5段階に分けるために使います。</p></section>
   ${host ? `<section><h2>ヘルスケアとの連携</h2>
     <p>${host.linked ? (viaShortcut ? 'ショートカットが動くたびに、新しい運動を取り込みます。' : 'アプリを開くたびに、新しい運動を自動で取り込みます。') : 'バンドで測った運動を、iPhone の「ヘルスケア」経由で自動で記録します。'}</p>
@@ -1606,11 +1782,11 @@ function settings() {
 
 /* ---------- 描画 ---------- */
 
-const VIEWS = { home, log, body: vitalsView, grow, set: settings, vital: vitalView, act: activityView };
+const VIEWS = { home, log, body: vitalsView, grow, set: settings, vital: vitalView, act: activityView, plan: planView };
 let view = 'home';
 function render(top) {
   $('#view').innerHTML = VIEWS[view]();
-  for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === (view === 'vital' ? 'body' : view === 'act' ? from : view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === (['act', 'vital', 'plan'].includes(view) ? from : view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (top) { scrollTo(0, 0); $('#view').focus({ preventScroll: true }); }
 }
 let toastTimer;
@@ -1698,6 +1874,57 @@ function remove() {
   });
 }
 
+/* ---------- 身長・体重 ---------- */
+
+function setWeight(kg, date) {
+  const at = date === today() ? Date.now() : Math.max(L.toDate(date).getTime(), (body.days[date]?.weight?.[1] || 0) + 1);
+  return commitBody({ ...body, days: { ...body.days, [date]: { ...body.days[date], weight: [Math.round(kg * 10) / 10, at] } } });
+}
+const okKg = v => v >= 20 && v <= 300;
+function openMe() {
+  const w = P.latestWeight(body.days);
+  $('#m-form').reset();
+  $('#m-height').value = state.height || ''; $('#m-kg').value = w ? w.kg.toFixed(1) : ''; $('#m-born').value = state.born || '';
+  if (state.sex) document.querySelector(`#m-form [name=sex][value=${state.sex}]`).checked = true;
+  $('#m-error').hidden = true;
+  $('#me').showModal(); $('#me').scrollTop = 0;
+}
+$('#m-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const h = Number($('#m-height').value), kg = Number($('#m-kg').value), born = Number($('#m-born').value), sex = document.querySelector('#m-form [name=sex]:checked')?.value;
+  const bad = (msg, el) => { $('#m-error').textContent = msg; $('#m-error').hidden = false; el.focus(); };
+  if (!(h >= 100 && h <= 230)) return bad('身長を100〜230cmで入れてください', $('#m-height'));
+  if (!okKg(kg)) return bad('体重を20〜300kgで入れてください', $('#m-kg'));
+  const age = new Date().getFullYear() - born;
+  if (!(Number.isInteger(born) && age >= 5 && age <= 110)) return bad('生まれ年を西暦4けたで入れてください', $('#m-born'));
+  if (!sex) return bad('性別を選んでください（答えない、も選べます）', document.querySelector('#m-form [name=sex]'));
+  if (!commit({ ...state, height: Math.round(h * 10) / 10, born, sex })) return;
+  if (P.latestWeight(body.days)?.kg !== Math.round(kg * 10) / 10 && !setWeight(kg, today())) return;
+  $('#me').close(); render(); toast(age < 18 ? '保存しました。目安の計算は18歳以上が対象です' : '保存しました');
+});
+function openWeigh() {
+  const w = P.latestWeight(body.days);
+  $('#w-kg').value = (w?.kg || 60).toFixed(1);
+  $('#w-date').max = today(); $('#w-date').value = today();
+  $('#w-error').hidden = true; $('#w-del').hidden = !body.days[today()]?.weight;
+  $('#weigh').showModal();
+}
+$('#w-date').addEventListener('change', () => { const w = body.days[$('#w-date').value]?.weight; $('#w-del').hidden = !w; if (w) $('#w-kg').value = w[0].toFixed(1); });
+$('#w-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const kg = Number($('#w-kg').value), date = $('#w-date').value;
+  const bad = msg => { $('#w-error').textContent = msg; $('#w-error').hidden = false; };
+  if (!okKg(kg)) return bad('体重を20〜300kgで入れてください');
+  if (!date || date > today()) return bad('今日までの日付を選んでください');
+  const old = P.plan(state, body, today());
+  if (!setWeight(kg, date)) return;
+  $('#weigh').close();
+  if (view === 'vital') pick = U.lastWith(U.series(body, vitalKey, span, today()).cols);
+  render();
+  const p = P.plan(state, body, today());
+  toast(p.eat && old.eat && p.eat !== old.eat ? `体重を記録しました。目安は ${L.fmt(p.eat)}kcal になりました` : '体重を記録しました');
+});
+
 /* ---------- ファイル ---------- */
 
 async function backup() {
@@ -1745,7 +1972,8 @@ async function readFiles(files) {
     if (raw && Array.isArray(raw.items)) {
       const r = L.mergeBackup(next, raw), b = B.cleanBody(raw.body), ids = new Set(r.state.items.map(i => i.id)), mine = o => Object.fromEntries(Object.entries(o).filter(([k]) => ids.has(k)));
       next = r.state; added += r.added; known++;
-      if (!next.born && raw.born) next = { ...next, born: L.cleanState(raw).born };
+      const c = L.cleanState(raw);
+      for (const k of ['born', 'height', 'sex']) if (!next[k] && c[k]) next = { ...next, [k]: c[k], ...(k === 'height' ? { aim: c.aim } : {}) };
       days += Object.keys(b.days).length;
       nb = { ...nb, days: B.mergeDays(nb.days, b.days), tracks: { ...mine(b.tracks), ...nb.tracks }, hrs: B.addHrs(mine(b.hrs), nb.hrs) };
     }
@@ -1776,7 +2004,17 @@ const ACTS = {
   health: () => host.post('health', ''),
   import: () => { gpxFor = null; $('#file').click(); },
   install: async () => { const p = installPrompt; installPrompt = null; await p.prompt(); render(); },
-  back: () => { view = view === 'vital' ? 'body' : from; render(); scrollTo(0, view === from ? keptScroll : 0); },
+  back: () => { view = from; render(); scrollTo(0, keptScroll); },
+  plan: () => go('plan'),
+  me: openMe,
+  weigh: openWeigh,
+  'close-me': () => $('#me').close(),
+  'close-weigh': () => $('#weigh').close(),
+  unweigh: () => {
+    const was = body, date = $('#w-date').value, { weight: _, ...rest } = body.days[date];
+    if (!commitBody({ ...body, days: { ...body.days, [date]: rest } })) return;
+    $('#weigh').close(); render(); toast('体重の記録を消しました', '元に戻す', () => { if (commitBody(was)) render(); });
+  },
   map: () => { mapOn = !mapOn; render(); document.querySelector('[data-act=map]').focus(); },
   gpx: () => { gpxFor = openId; $('#file').click(); },
   untrack: () => {
@@ -1794,12 +2032,14 @@ const ACTS = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (!b) { if (e.target === $('#sheet')) $('#sheet').close(); if (e.target === $('#done')) $('#done').close(); return; }
+  if (!b) { if (e.target === $('#sheet')) $('#sheet').close(); for (const id of ['#done', '#me', '#weigh']) if (e.target === $(id)) $(id).close(); return; }
   const d = b.dataset;
   if (d.act) ACTS[d.act](b);
   else if (d.go) { view = d.go; picked = null; month = today().slice(0, 7); pickedWeek = 11; render(true); }
   else if (d.open) { openId = d.open; go('act'); }
   else if (d.vital) openVital(d.vital);
+  else if (d.aim) { if (commit({ ...state, aim: d.aim })) { render(); document.querySelector(`[data-aim=${d.aim}]`).focus(); } }
+  else if (d.kg) { $('#w-kg').value = Math.max(20, Math.min(300, (Number($('#w-kg').value) || 60) + Number(d.kg))).toFixed(1); $('#w-error').hidden = true; }
   else if (d.span) { span = d.span; pick = U.lastWith(U.series(body, vitalKey, span, today()).cols); render(); document.querySelector(`[data-span=${span}]`).focus(); }
   else if (d.edit) openForm(state.items.find(i => i.id === d.edit));
   else if (d.fav) { const f = L.favourites(state.items)[d.fav]; add(L.cleanItem({ type: f.type, name: f.name, min: f.min, date: today() })); }

@@ -1,5 +1,5 @@
 // tsuzuku-main（build.mjs が作るファイル。直すときは main.src.js か logic.js を）
-const VERSION = '305f6cadd13d';
+const VERSION = '91b699668b04';
 const L = (() => {
 // 画面に依存しない計算だけを置く。テストは logic.test.mjs。
 
@@ -28,7 +28,7 @@ const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ym
 
 /* ---------- 状態 ---------- */
 
-const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0, born: 0 });
+const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0, born: 0, height: 0, sex: '', aim: 'keep' });
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const pos = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? n : undefined; };
@@ -73,6 +73,9 @@ function cleanState(raw) {
   s.backupAt = pos(raw.backupAt, 1e14) || 0;
   s.backupCount = pos(raw.backupCount, 1e7) || 0;
   s.born = Number.isInteger(raw.born) && raw.born >= 1900 && raw.born <= 2100 ? raw.born : 0;
+  s.height = pos(raw.height, 230) >= 100 ? Math.round(raw.height * 10) / 10 : 0;
+  s.sex = ['m', 'f', 'x'].includes(raw.sex) ? raw.sex : '';
+  s.aim = ['keep', 'lose', 'gain'].includes(raw.aim) ? raw.aim : 'keep';
   return s;
 }
 
@@ -457,6 +460,7 @@ function cleanDay(raw) {
   for (const [k, lo, hi] of [['spo2', 50, 100], ['stress', 1, 100]]) if (four(r[k], lo, hi)) d[k] = r[k];
   const hr = Object.entries(obj(r.hr)).filter(([k, v]) => ok(Number(k), 0, 1440 / SLOT - 1) && four(v, 25, 250));
   if (hr.length) d.hr = Object.fromEntries(hr);
+  if (Array.isArray(r.weight) && ok(r.weight[0], 20, 300) && ok(r.weight[1], 1e12, 1e14)) d.weight = [Math.round(r.weight[0] * 10) / 10, r.weight[1]]; // [kg, 測った時刻]
   const s = obj(r.sleep);
   if (ok(s.min, 10, 1440)) {
     d.sleep = { min: Math.round(s.min) };
@@ -487,6 +491,7 @@ function mergeDays(a, b) {
     const o = out[date] || {}, d = { ...o };
     for (const k of ['steps', 'kcal']) if (n[k]) d[k] = Math.max(n[k], o[k] || 0);
     if (n.rest) d.rest = n.rest;
+    if (n.weight && n.weight[1] >= (o.weight?.[1] || 0)) d.weight = n.weight;
     for (const k of ['spo2', 'stress']) if (n[k] && n[k][3] >= (o[k]?.[3] || 0)) d[k] = n[k];
     if (n.hr) { d.hr = { ...o.hr }; for (const [s, v] of Object.entries(n.hr)) if (v[3] >= (d.hr[s]?.[3] || 0)) d.hr[s] = v; }
     if (n.sleep) { const rich = s => s?.deep !== undefined; if (!o.sleep || rich(n.sleep) > rich(o.sleep) || (rich(n.sleep) === rich(o.sleep) && n.sleep.min >= o.sleep.min)) d.sleep = n.sleep; }
@@ -500,7 +505,7 @@ const band = list => [Math.min(...list), Math.max(...list), Math.round(sumOf(lis
 const group = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
 
 // 測定値の並び { hr: [[ms, bpm]], spo2: [[ms, %]], … } を1日ごとにまとめる
-function toDays({ hr = [], spo2 = [], stress = [], rest = [], steps = [], kcal = [], sleep = [] }) {
+function toDays({ hr = [], spo2 = [], stress = [], rest = [], steps = [], kcal = [], sleep = [], weight = [] }) {
   const days = {}, day = ms => { const k = L.ymd(new Date(ms)); return (days[k] ||= {}); };
   for (const list of group(hr, ([t]) => { const d = new Date(t); return `${L.ymd(d)} ${Math.floor((d.getHours() * 60 + d.getMinutes()) / SLOT)}`; }).values()) {
     const d = new Date(list[0][0]);
@@ -508,6 +513,7 @@ function toDays({ hr = [], spo2 = [], stress = [], rest = [], steps = [], kcal =
   }
   for (const [k, list] of [['spo2', spo2], ['stress', stress]]) for (const g of group(list, ([t]) => L.ymd(new Date(t))).values()) day(g[0][0])[k] = band(g.map(x => x[1]));
   for (const [t, v] of rest) day(t).rest = v;
+  for (const [t, v] of [...weight].sort((a, b) => a[0] - b[0])) day(t).weight = [v, t];
   for (const [k, list] of [['steps', steps], ['kcal', kcal]]) for (const [t, v] of list) { const d = day(t); d[k] = (d[k] || 0) + v; }
   for (const s of sleep) { const d = day(s.wake); if (!d.sleep || s.min > d.sleep.min) d.sleep = s; }
   return Object.fromEntries(Object.entries(days).map(([k, v]) => [k, cleanDay(v)]).filter(([, v]) => v));
@@ -534,7 +540,7 @@ function parseFitnessCSV(src) {
   const head = L.parseCSV(src.slice(0, src.indexOf('\n') + 1 || undefined))[0]?.map(h => h.trim().toLowerCase()) || [];
   const col = Object.fromEntries(['sid', 'key', 'time', 'value'].map(n => [n, head.indexOf(n)]));
   if (col.key < 0 || col.time < 0 || col.value < 0 || head.includes('category')) return null;
-  const s = { hr: [], spo2: [], stress: [], rest: [], sleep: [] }, sums = { steps: new Map(), kcal: new Map() };
+  const s = { hr: [], spo2: [], stress: [], rest: [], sleep: [], weight: [] }, sums = { steps: new Map(), kcal: new Map() };
   let used = 0;
   for (const r of L.parseCSV(src).slice(1)) {
     let v; try { v = JSON.parse(r[col.value]); } catch { continue; }
@@ -544,6 +550,7 @@ function parseFitnessCSV(src) {
     const ms = sec * 1000, add = (list, n, lo, hi) => { if (ok(Number(n), lo, hi)) { list.push([ms, Number(n)]); used++; } };
     if (key === 'heart_rate' || key === 'single_heart_rate') add(s.hr, v.bpm, 25, 250);
     else if (key === 'resting_heart_rate') add(s.rest, v.bpm, 25, 200);
+    else if (key === 'weight') add(s.weight, v.weight, 20, 300);
     else if (key === 'spo2' || key === 'single_spo2') add(s.spo2, v.spo2, 50, 100);
     else if (key === 'stress' || key === 'single_stress') add(s.stress, v.stress, 1, 100);
     else if (key === 'steps' || key === 'calories') {
@@ -570,7 +577,7 @@ function parseFitnessCSV(src) {
 /* ---------- ショートカットから届くヘルスケアの値 ---------- */
 
 // 「歩数の日時=」の後ろに日時が、「歩数の値=」の後ろに値が、1行に1つずつ同じ順番で並ぶ
-const MARK = /^[ \t]*(歩数|消費|心拍|睡眠|安静時心拍|血中酸素)の(日時|開始|終了|値)[ \t]*[=＝]/m;
+const MARK = /^[ \t]*(歩数|消費|心拍|睡眠|安静時心拍|血中酸素|体重)の(日時|開始|終了|値)[ \t]*[=＝]/m;
 const cut = text => { const m = MARK.exec(text); return m ? m.index : text.length; };
 const beforeSamples = text => text.slice(0, cut(text));
 const stage = s => (/deep|深/i.test(s) ? 'deep' : /rem|レム/i.test(s) ? 'rem' : /awake|覚醒|目覚/i.test(s) ? 'awake' : /bed|ベッド|就寝/i.test(s) ? 'bed' : /core|light|コア|浅/i.test(s) ? 'light' : 'asleep');
@@ -579,7 +586,7 @@ const union = list => { let n = 0, end = -Infinity; for (const [a, b] of [...lis
 function parseSamples(text) {
   const parts = text.slice(cut(text)).split(new RegExp(MARK.source, 'm')), got = {}, bad = [];
   for (let i = 1; i < parts.length; i += 3) (got[parts[i]] ||= {})[parts[i + 1] === '開始' ? '日時' : parts[i + 1]] = parts[i + 2].split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  const s = { hr: [], rest: [], spo2: [], steps: [], kcal: [], sleep: [] };
+  const s = { hr: [], rest: [], spo2: [], steps: [], kcal: [], sleep: [], weight: [] };
   const num = v => Number(/-?\d[\d,]*(\.\d+)?/.exec(v.normalize('NFKC'))?.[0].replace(/,/g, ''));
   let used = 0;
   for (const [name, g] of Object.entries(got)) {
@@ -588,9 +595,9 @@ function parseSamples(text) {
     if (at.length !== v.length || (name === '睡眠' && end.length !== at.length)) { bad.push(name); continue; }
     const t = at.map(L.parseWhen);
     if (name !== '睡眠') {
-      const list = s[{ 歩数: 'steps', 消費: 'kcal', 心拍: 'hr', 安静時心拍: 'rest', 血中酸素: 'spo2' }[name]];
+      const list = s[{ 歩数: 'steps', 消費: 'kcal', 心拍: 'hr', 安静時心拍: 'rest', 血中酸素: 'spo2', 体重: 'weight' }[name]];
       t.forEach((ms, i) => {
-        let n = num(v[i]); if (name === '血中酸素' && n <= 1) n *= 100; if (name === '消費' && /kj/i.test(v[i])) n /= 4.184;
+        let n = num(v[i]); if (name === '血中酸素' && n <= 1) n *= 100; if (name === '消費' && /kj/i.test(v[i])) n /= 4.184; if (name === '体重' && /lb|ポンド/i.test(v[i])) n *= .45359237;
         if (ms > 1e12 && n > 0) { list.push([ms, n]); used++; }
       });
       if (!list.length) bad.push(name);
@@ -708,7 +715,7 @@ function attachTrack(state, body, src, target) {
 const dayHr = d => { const v = Object.values(d?.hr || {}); return v.length ? { lo: Math.min(...v.map(x => x[0])), hi: Math.max(...v.map(x => x[1])), avg: Math.round(sumOf(v.map(x => x[2] * x[3])) / sumOf(v.map(x => x[3]))) } : null; };
 // 安静時心拍が届いていない日は、30分平均がいちばん低い値で代用する（12枠＝6時間ぶん以上ある日だけ）
 const restOf = d => { if (d?.rest) return d.rest; const v = Object.values(d?.hr || {}).filter(x => x[3] >= 2); return v.length >= 12 ? Math.round(Math.min(...v.map(x => x[2]))) : null; };
-const valueOf = (d, k) => (!d ? null : k === 'hr' ? dayHr(d)?.avg ?? null : k === 'rest' ? restOf(d) : k === 'sleep' ? d.sleep?.min ?? null : k === 'spo2' || k === 'stress' ? (d[k] ? Math.round(d[k][2]) : null) : d[k] ?? null);
+const valueOf = (d, k) => (!d ? null : k === 'hr' ? dayHr(d)?.avg ?? null : k === 'rest' ? restOf(d) : k === 'sleep' ? d.sleep?.min ?? null : k === 'spo2' || k === 'stress' ? (d[k] ? Math.round(d[k][2]) : null) : k === 'weight' ? d.weight?.[0] ?? null : d[k] ?? null);
 
 // いつもの範囲：その日より前の28日のうち、真ん中の8割。7日ぶん揃うまでは出さない
 function usual(days, k, date) {
