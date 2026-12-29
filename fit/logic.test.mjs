@@ -145,3 +145,30 @@ test('ウィジェット用のデータ', () => {
   assert.deepEqual([w.days[1].today, w.days[2].future], [true, true]);
   assert.equal(L.widgetData(null, [], today).done, 0);
 });
+
+test('日時の書き方いろいろ', () => {
+  const want = new Date(2026, 11, 31, 19, 5).getTime();
+  for (const s of ['2026/12/31 19:05', '2026/12/31 午後7:05', '2026年12月31日 19:05', '2026年12月31日木曜日 19:05', 'Dec 31, 2026 at 7:05\u202fPM', '31 Dec 2026 at 19:05', 'December 31, 2026 at 7:05 PM', '2026-12-31 19:05:00', '２０２６/12/31 19:05']) assert.equal(L.parseWhen(s), want, s);
+  assert.equal(L.parseWhen('2026-12-31T19:05:00+0900'), Date.parse('2026-12-31T19:05:00+09:00'));
+  assert.equal(L.parseWhen('2026/12/31 午前12:05'), new Date(2026, 11, 31, 0, 5).getTime());
+  assert.ok(Number.isNaN(L.parseWhen('きのう')));
+});
+test('時間の書き方いろいろ', () => {
+  for (const s of ['33分', '33 min', '0:33:00', '33:00', '1980', '1,980 秒', '1980.0 s', '33']) assert.equal(L.parseMinutes(s), 33, s);
+  for (const s of ['1時間15分', '1 hr, 15 min', '1:15:00', '75 minutes', '4500 sec']) assert.equal(L.parseMinutes(s), 75, s);
+});
+test('ショートカットから届いた運動を読む', () => {
+  const r = L.parseHealth([
+    '種目=Walking\n開始=2026/12/31 7:00\n終了=2026/12/31 7:33\n時間=1980\n距離=2.81 km\nカロリー=140 kcal\n心拍=104 count/min',
+    '種目=屋外ランニング\n開始=2026/12/30 18:00\n終了=2026/12/30 18:25\n時間=\n距離=4020 m\nカロリー=\n心拍=',
+    '種目=Traditional Strength Training\n開始=Dec 29, 2026 at 8:00 PM\n時間=20 min',
+    '種目=Badminton\n開始=2026/12/28 10:00\n終了=2026/12/28 11:15\n時間=75',
+    '種目=\n開始=\n終了=',
+  ]);
+  assert.equal(r.unread, 1);
+  assert.deepEqual(r.items.map(i => [i.date, i.type, i.min, i.km, i.kcal, i.hr]), [
+    ['2026-12-31', 'walk', 33, 2.81, 140, 104], ['2026-12-30', 'run', 25, 4.02, undefined, undefined],
+    ['2026-12-29', 'gym', 20, undefined, undefined, undefined], ['2026-12-28', 'other', 75, undefined, undefined, undefined]]);
+  assert.equal(L.parseHealth(r.items.length ? '' : '').items.length, 0);
+  assert.equal(L.parseHealth(null).items.length, 0);
+});

@@ -302,6 +302,91 @@ export function mergeBand(state, incoming) {
   return { state: { ...state, items }, added, merged, already };
 }
 
+/* ---------- ショートカットから届くヘルスケアの運動 ---------- */
+
+// 「種目=…」「開始=…」のような行の並び。値の書式は iPhone の言語や設定で変わるので、幅広く受ける
+const wide = s => String(s).normalize('NFKC').replace(/[\u202f\u00a0]/g, ' ').trim();
+const num = s => { const m = /-?\d[\d,]*(\.\d+)?/.exec(s); return m ? Number(m[0].replace(/,/g, '')) : NaN; };
+
+export function parseWhen(src) {
+  const s = wide(src);
+  if (/^\d{4}-\d\d-\d\dT/.test(s)) return Date.parse(s.replace(/([+-]\d\d)(\d\d)$/, '$1:$2'));
+  const t = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s);
+  let ymdParts;
+  const n = /(\d{4})\s*[年/.-]\s*(\d{1,2})\s*[月/.-]\s*(\d{1,2})/.exec(s);
+  if (n) ymdParts = [n[1], n[2] - 1, n[3]];
+  else {
+    const mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].findIndex(x => new RegExp(`\\b${x}`, 'i').test(s));
+    const y = /\b(\d{4})\b/.exec(s), d = /\b(\d{1,2})\b(?!:)/.exec(s);
+    if (mon < 0 || !y || !d) return NaN;
+    ymdParts = [y[1], mon, d[1]];
+  }
+  let h = t ? Number(t[1]) : 12;
+  if (/午後|pm\b|p\.m/i.test(s) && h < 12) h += 12;
+  if (/午前|am\b|a\.m/i.test(s) && h === 12) h = 0;
+  return new Date(Number(ymdParts[0]), ymdParts[1], Number(ymdParts[2]), h, t ? Number(t[2]) : 0, t && t[3] ? Number(t[3]) : 0).getTime();
+}
+
+export function parseMinutes(src) {
+  const s = wide(src).toLowerCase();
+  const c = /^(\d+):(\d{2})(?::(\d{2}))?/.exec(s);
+  if (c) return c[3] ? c[1] * 60 + +c[2] + c[3] / 60 : +c[1] + c[2] / 60;
+  let min = 0, hit = false;
+  for (const [, v, u] of s.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(時間|分|秒|h|m|s)/g)) {
+    const x = Number(v.replace(/,/g, '')); hit = true;
+    min += u === '時間' || u === 'h' ? x * 60 : u === '分' || u === 'm' ? x : x / 60;
+  }
+  if (hit) return min;
+  const x = num(s);
+  return x < 60 ? x : x / 60; // 単位のない数は秒。60未満だけは分とみなす
+}
+
+const kmOf = src => {
+  const s = wide(src).toLowerCase(), x = num(s);
+  if (/km|キロ/.test(s)) return x;
+  if (/mi|マイル/.test(s)) return x * 1.609344;
+  return /m|メートル/.test(s) || x >= 100 ? x / 1000 : x;
+};
+
+export function healthType(src) {
+  const s = wide(src).toLowerCase();
+  if (/ランニング|ジョギング/.test(s)) return 'run';
+  if (/ウォーキング|ハイキング|散歩/.test(s)) return 'walk';
+  if (/サイクリング|自転車/.test(s)) return 'bike';
+  if (/水泳|スイミング/.test(s)) return 'swim';
+  if (/ヨガ|ピラティス|ストレッチ|柔軟|クールダウン|cooldown|mind/.test(s)) return 'yoga';
+  if (/筋力|筋トレ|ウエイト|ウェイト|コアトレ|core/.test(s)) return 'gym';
+  return bandType(s, '');
+}
+
+export function parseHealth(input) {
+  const src = (Array.isArray(input) ? input : [input]).map(x => (typeof x === 'string' ? x : JSON.stringify(x ?? ''))).join('\n');
+  const items = [];
+  let unread = 0;
+  for (const block of src.split(/(?=種目\s*[=＝])/).filter(b => b.trim())) {
+    const f = {};
+    for (const line of block.split(/\r?\n/)) {
+      const m = /^\s*(種目|開始|終了|時間|距離|カロリー|心拍|歩数)\s*[=＝]\s*(.*\S)\s*$/.exec(line);
+      if (m) f[m[1]] = m[2];
+    }
+    const start = f.開始 ? parseWhen(f.開始) : NaN, end = f.終了 ? parseWhen(f.終了) : NaN;
+    const span = (end - start) / 60000, said = f.時間 ? parseMinutes(f.時間) : NaN;
+    // 単位のない数の読み違いは、開始と終了の差から分かる
+    const min = said >= 1 && !(span >= 1 && (said > span + 2 || said < span / 2)) ? said : span;
+    if (!f.種目 || !(start > 1e12) || !(min >= 1)) { unread++; continue; }
+    const type = healthType(f.種目);
+    const item = cleanItem({
+      date: ymd(new Date(start)), at: start, type, min, name: type === 'other' ? wide(f.種目) : undefined,
+      km: typeOf(type).dist && f.距離 ? kmOf(f.距離) : undefined,
+      kcal: f.カロリー ? num(wide(f.カロリー)) / (/kj/i.test(f.カロリー) ? 4.184 : 1) : undefined,
+      hr: f.心拍 ? num(wide(f.心拍)) : undefined, steps: f.歩数 ? num(wide(f.歩数)) : undefined,
+      mi: `${Math.floor(start / 1000)}-health`,
+    });
+    if (item) items.push(item); else unread++;
+  }
+  return { items, unread };
+}
+
 /* ---------- 週のひとこと（アプリとウィジェットで共通） ---------- */
 
 export function sayWeek(state, ws, today) {

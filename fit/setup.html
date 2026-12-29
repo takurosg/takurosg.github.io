@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>つづくの設定手順</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#bf3a1d">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<style>
+main { padding-bottom: 60px; }
+.track p { margin-top: 8px; font-weight: 600; }
+section ol, section ul { padding-left: 1.5em; } section li { margin-bottom: 12px; } section p { margin-bottom: 10px; }
+a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+pre { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(--fill); font: 14px/1.6 ui-monospace, monospace; overflow-x: auto; }
+.check { display: flex; gap: 12px; align-items: center; min-height: 52px; margin-top: 14px; padding: 0 16px; border-radius: 26px; background: var(--fill); font-weight: 600; }
+.check input { width: 22px; height: 22px; accent-color: var(--track); }
+.ok { padding: 12px 16px; border-radius: 14px; background: var(--sun); color: #2b1c00; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+<div class="track slim"><h1>ウィジェットとヘルスケア連携の設定</h1><p>iPhoneだけで、20〜30分ほど。途中でやめても、続きから再開できます。</p></div>
+
+<section><h2>1. アプリを2つ入れる</h2>
+<p>どちらも無料です。</p>
+<ul>
+<li><a href="https://apps.apple.com/jp/app/id1405459188">Scriptable</a>：画面とウィジェットを動かす</li>
+<li><a href="https://apps.apple.com/jp/app/id1586435171">Actions</a>：ヘルスケアの運動を読む</li>
+</ul>
+<label class="check"><input type="checkbox" id="c1">できた</label></section>
+
+<section><h2>2. 「つづく」をScriptableに入れる</h2>
+<ol>
+<li>下のボタンでプログラムをコピーする<div class="row"><button class="main" data-copy="loader" disabled>プログラムをコピー</button></div></li>
+<li>Scriptableを開き、右上の「＋」を押す</li>
+<li>何もない画面を長押しして「ペースト」</li>
+<li>上のタイトル（Untitled Script）を押し、名前を <strong>つづく</strong> にする</li>
+<li>右下の「▶」を押す。「つづく」の画面が開けば成功</li>
+</ol>
+<p class="ok">今後の記録はここで付けてください。前のホーム画面版の記録は、そちらの「設定 → 書き出す」で保存し、こちらの「設定 → 読み込む」で移せます。</p>
+<label class="check"><input type="checkbox" id="c2">できた</label></section>
+
+<section><h2>3. ウィジェットを置く</h2>
+<ol>
+<li>ホーム画面の何もない所を長押しし、「編集」→「ウィジェットを追加」</li>
+<li>Scriptableを選び、小か中のサイズを追加する</li>
+<li>置いたウィジェットを長押しし、「ウィジェットを編集」→ Script で <strong>つづく</strong> を選ぶ</li>
+</ol>
+<p class="note">押すと「つづく」が開きます。ロック画面にも同じやり方で置けます。</p>
+<label class="check"><input type="checkbox" id="c3">できた</label></section>
+
+<section id="health"><h2>4. Mi Fitnessからヘルスケアに送る</h2>
+<ol>
+<li>Mi Fitnessの「プロフィール」→「第三者データ」→ ヘルスケアをオンにし、項目をすべて許可する</li>
+<li>iPhoneの「ヘルスケア」アプリで「ワークアウト」を検索し、バンドで測った運動が出てくるか確かめる</li>
+</ol>
+<p class="note">ここに運動が出てこないと、次の手順も動きません。出ない場合は、先に進まず教えてください。</p>
+<label class="check"><input type="checkbox" id="c4">できた</label></section>
+
+<section><h2>5. 取り込み用のショートカットを作る</h2>
+<p>「ショートカット」アプリで右上の「＋」を押し、次の4つを上から順に追加します。</p>
+<ol>
+<li><strong>Find Workout</strong>（「workout」で検索し、Actionsのものを選ぶ）<br>並べ替えを開始日の新しい順、上限を30件にする。選べなければそのままで構いません</li>
+<li><strong>各項目を繰り返す</strong><br>対象が、1の結果になっているか確かめる</li>
+<li><strong>テキスト</strong>（「繰り返す」と「繰り返しの終了」の間に入れる）<br>下のひな形を貼り、各「=」の後ろに「繰り返し項目」を入れる。入れた項目を押すと、種類・開始日などの中身を選べます<div class="row"><button class="sub" data-copy="template">ひな形をコピー</button></div>
+<pre id="template">種目=
+開始=
+終了=
+時間=
+距離=
+カロリー=
+心拍=</pre>
+<p class="note">種目はType、開始はStart Date、終了はEnd Date、時間はDuration。必須は種目と開始、それに終了か時間のどちらか。残りは、選べる項目がなければ空のままで大丈夫です。開始日が選べないときは、先に進まず、選べる項目の一覧の画面を送ってください。</p></li>
+<li><strong>Run Script</strong>（Scriptableのもの。「繰り返しの終了」の下に入れる）<br>Script は <strong>つづく</strong>、Parameter は「繰り返しの結果」。Open When Run（版によっては Run In App）はオフ</li>
+</ol>
+<p>名前を <strong>つづく取り込み</strong> に変えて「▶」を押します。許可を聞かれたら、すべて許可してください。</p>
+<p class="ok">「運動◯件を受け取りました」と出るか、「つづく」に運動が入っていれば成功です。だめなときは「つづく」の「設定 → ヘルスケアとの連携」に届いた内容が出るので、その画面を送ってください。</p>
+<label class="check"><input type="checkbox" id="c5">できた</label></section>
+
+<section><h2>6. 自動で動かす</h2>
+<ol>
+<li>ショートカットの「オートメーション」→「＋」→「アプリ」</li>
+<li>アプリは <strong>Mi Fitness</strong>、「閉じている」だけにチェック、「すぐに実行」を選ぶ</li>
+<li><strong>つづく取り込み</strong> を選ぶ</li>
+</ol>
+<p class="note">これで、Mi Fitnessを開いて閉じるたびに取り込まれます。ウィジェットへの反映は、iOSの都合で遅れることがあります。</p>
+<label class="check"><input type="checkbox" id="c6">できた</label></section>
+
+<section><p class="note">記録と運動のデータは、このiPhoneの中だけで受け渡します。外部には送りません。ボタンの名前は、アプリやiOSの版によって少し違うことがあります。</p></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="setup.js"></script>
+</body>
+</html>

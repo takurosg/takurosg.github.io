@@ -1,8 +1,9 @@
 import * as L from './logic.js';
 
 const KEY = 'fit.v1';
-// iPhone アプリの中で動いているときだけ存在する。保存先はアプリ側のファイルになる（ios/App/WebScreen.swift）
+// iPhone アプリ（ios/）や Scriptable（scriptable/main.src.js）の中で動いているときだけ存在する。保存先はそちらのファイルになる
 const host = window.__host || null;
+const viaShortcut = host?.kind === 'scriptable';
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const today = () => L.ymd(new Date());
@@ -74,7 +75,7 @@ let installPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; render(); });
 
 function installCard() {
-  if (host) return host.linked ? '' : `<div class="install"><h2>運動を自動で記録する</h2><p>iPhone の「ヘルスケア」と連携すると、バンドで測った運動がアプリを開くたびに入ります。</p><button class="main" data-act="health">ヘルスケアと連携</button></div>`;
+  if (host) return host.linked ? '' : `<div class="install"><h2>運動を自動で記録する</h2><p>iPhone の「ヘルスケア」と連携すると、バンドで測った運動が${viaShortcut ? '自動で' : 'アプリを開くたびに'}入ります。</p><button class="main" data-act="health">${viaShortcut ? '設定の手順を見る' : 'ヘルスケアと連携'}</button></div>`;
   if (standalone) return '';
   if (installPrompt) return `<div class="install"><h2>ホーム画面に置くと、アプリとして開けます</h2><button class="main" data-act="install">ホーム画面に追加</button></div>`;
   if (ios) return `<div class="install"><h2>使い始める前に、ホーム画面へ追加</h2><p>Safari の共有ボタン（見当たらなければ「…」の中）を押し、「ホーム画面に追加」を選びます。Safari で付けた記録は、追加したアプリには引き継がれません。</p></div>`;
@@ -181,8 +182,9 @@ function settings() {
   return `${slim('設定')}
   <section><h2>目標</h2>${goalPicker(goal)}<p class="note">変更は今週から効きます。過去の週の達成はそのまま残ります。</p></section>
   ${host ? `<section><h2>ヘルスケアとの連携</h2>
-    <p>${host.linked ? 'アプリを開くたびに、新しい運動を自動で取り込みます。' : 'バンドで測った運動を、iPhone の「ヘルスケア」経由で自動で記録します。'}</p>
-    <div class="row"><button class="main" data-act="health">${host.linked ? '今すぐ取り込む' : 'ヘルスケアと連携'}</button></div>
+    <p>${host.linked ? (viaShortcut ? 'ショートカットが動くたびに、新しい運動を取り込みます。' : 'アプリを開くたびに、新しい運動を自動で取り込みます。') : 'バンドで測った運動を、iPhone の「ヘルスケア」経由で自動で記録します。'}</p>
+    <div class="row"><button class="main" data-act="health">${host.linked ? '今すぐ取り込む' : viaShortcut ? '設定の手順を見る' : 'ヘルスケアと連携'}</button></div>
+    ${host.last ? `<p class="note">最後に届いたのは${esc(host.last.when)}、${host.last.count}件${host.last.unread ? `（読めなかったもの${host.last.unread}件）` : ''}。</p>${host.last.unread || !host.last.count ? `<details><summary>届いた内容を見る</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(host.last.sample || '（空でした）')}</p></details>` : ''}` : ''}
     <details><summary>運動が入ってこないとき</summary><ol>
       <li>Mi Fitness の「プロフィール」→「第三者データ」で、ヘルスケアへの共有をオンにする</li>
       <li>Mi Fitness を開いて、バンドの同期が終わるまで待つ</li>
@@ -353,8 +355,10 @@ const ACTS = {
   import: () => $('#file').click(),
   install: async () => { const p = installPrompt; installPrompt = null; await p.prompt(); render(); },
   wipe: () => {
-    if (!confirm(`記録${state.items.length}件と設定をすべて消します。元に戻せません。`)) return;
-    if (commit(L.emptyState())) { view = 'home'; render(true); toast('すべて消しました'); }
+    const msg = `記録${state.items.length}件と設定をすべて消します。元に戻せません。`;
+    const go = () => { if (commit(L.emptyState())) { view = 'home'; render(true); toast('すべて消しました'); } };
+    if (viaShortcut) toast(msg, 'すべて消す', go); // Scriptable の画面では confirm が出ない
+    else if (confirm(msg)) go();
   },
 };
 document.addEventListener('click', e => {
@@ -396,7 +400,8 @@ addEventListener('storage', e => { if (e.key === KEY) { state = load(); render()
 // アプリ側から呼ばれる。ヘルスケアの運動を受け取って記録に足す
 if (host) window.tsuzuku = {
   toast,
-  receive(items, manual) {
+  receive(items, manual, last) {
+    if (last) host.last = last;
     const first = !host.linked;
     host.linked = true;
     const r = L.mergeBand(state, items.map(L.cleanItem).filter(Boolean));

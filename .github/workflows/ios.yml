@@ -1,8 +1,5 @@
 name: iPhoneアプリ
 on:
-  push:
-    branches: [master, 'claude/**']
-    paths: ['ios/**', 'fit/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
