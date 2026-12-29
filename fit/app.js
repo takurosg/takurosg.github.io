@@ -1,6 +1,9 @@
 import * as L from './logic.js';
 
 const KEY = 'fit.v1';
+// iPhone アプリ（ios/）や Scriptable（scriptable/main.src.js）の中で動いているときだけ存在する。保存先はそちらのファイルになる
+const host = window.__host || null;
+const viaShortcut = host?.kind === 'scriptable';
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const today = () => L.ymd(new Date());
@@ -13,6 +16,7 @@ const N = v => `<b class="n">${v}</b>`;
 
 let state = load();
 function load() {
+  if (host) return L.cleanState(host.state);
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch { return L.emptyState(); }
   if (!raw) return L.emptyState();
@@ -22,6 +26,7 @@ function load() {
   }
 }
 function commit(next) {
+  if (host) { host.post('save', JSON.stringify(next)); state = next; return true; }
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {
     toast('保存できませんでした。端末の空き容量やプライベートモードを確認してください');
     return false;
@@ -70,20 +75,11 @@ let installPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; render(); });
 
 function installCard() {
+  if (host) return host.linked ? '' : `<div class="install"><h2>運動を自動で記録する</h2><p>iPhone の「ヘルスケア」と連携すると、バンドで測った運動が${viaShortcut ? '自動で' : 'アプリを開くたびに'}入ります。</p><button class="main" data-act="health">${viaShortcut ? '設定の手順を見る' : 'ヘルスケアと連携'}</button></div>`;
   if (standalone) return '';
   if (installPrompt) return `<div class="install"><h2>ホーム画面に置くと、アプリとして開けます</h2><button class="main" data-act="install">ホーム画面に追加</button></div>`;
   if (ios) return `<div class="install"><h2>使い始める前に、ホーム画面へ追加</h2><p>Safari の共有ボタン（見当たらなければ「…」の中）を押し、「ホーム画面に追加」を選びます。Safari で付けた記録は、追加したアプリには引き継がれません。</p></div>`;
   return '';
-}
-
-function sayWeek(ws) {
-  if (!state.items.length) return 'まずは1回。1分でも、1回は1回。';
-  if (ws.met) return ws.streak > 1 ? `目標達成。${ws.streak}週連続です。` : '今週の目標、達成です。';
-  const need = ws.goal - ws.done, left = 7 - L.daysBetween(ws.cur, today());
-  const base = `あと${need}日で目標達成。`;
-  if (ws.streak) return `${base}${ws.streak}週連続中です。`;
-  const free = left - (state.items.some(i => i.date === today()) ? 1 : 0);
-  return need <= free ? base : '今週は体をならす週。1回できれば十分です。';
 }
 
 function home() {
@@ -95,7 +91,7 @@ function home() {
   return `<div class="track">${lanes}
     <h1>今週動いた日</h1>
     <p class="score"><b>${ws.done}</b><span>/ <b>${ws.goal}</b> 日</span></p>
-    <p class="say">${sayWeek(ws)}</p>
+    <p class="say">${L.sayWeek(state, ws, today())}</p>
     ${weekPills(ws)}<p class="unit">数字は分。60分で満タン</p>
   </div>
   ${installCard()}
@@ -185,7 +181,16 @@ function settings() {
   const last = state.backupAt ? `最後の書き出し：${new Date(state.backupAt).toLocaleDateString('ja-JP')}` : 'まだ書き出していません。';
   return `${slim('設定')}
   <section><h2>目標</h2>${goalPicker(goal)}<p class="note">変更は今週から効きます。過去の週の達成はそのまま残ります。</p></section>
-  <section><h2>Xiaomi Smart Band の記録を取り込む</h2>
+  ${host ? `<section><h2>ヘルスケアとの連携</h2>
+    <p>${host.linked ? (viaShortcut ? 'ショートカットが動くたびに、新しい運動を取り込みます。' : 'アプリを開くたびに、新しい運動を自動で取り込みます。') : 'バンドで測った運動を、iPhone の「ヘルスケア」経由で自動で記録します。'}</p>
+    <div class="row"><button class="main" data-act="health">${host.linked ? '今すぐ取り込む' : viaShortcut ? '設定の手順を見る' : 'ヘルスケアと連携'}</button></div>
+    ${host.last ? `<p class="note">最後に届いたのは${esc(host.last.when)}、${host.last.count}件${host.last.unread ? `（読めなかったもの${host.last.unread}件）` : ''}。</p>${host.last.unread || !host.last.count ? `<details><summary>届いた内容を見る</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(host.last.sample || '（空でした）')}</p></details>` : ''}` : ''}
+    <details><summary>運動が入ってこないとき</summary><ol>
+      <li>Mi Fitness の「プロフィール」→「第三者データ」で、ヘルスケアへの共有をオンにする</li>
+      <li>Mi Fitness を開いて、バンドの同期が終わるまで待つ</li>
+      <li>iPhone の「ヘルスケア」アプリ右上の自分のアイコン →「アプリ」→「つづく」で、すべてオンになっているか確かめる</li>
+    </ol></details></section>` : ''}
+  <section><h2>${host ? 'ファイルから取り込む' : 'Xiaomi Smart Band の記録を取り込む'}</h2>
     <p>Mi Fitness から書き出したファイルを選ぶと、ワークアウトの時間・距離・消費カロリー・平均心拍がまとめて入ります。</p>
     <div class="row"><button class="main" data-act="import">ファイルを選ぶ</button></div>
     <p class="note">同じ日・同じ種目の手入力があれば、重複させずに数値だけバンドの値に置き換えます。何度取り込んでも二重にはなりません。</p>
@@ -297,6 +302,7 @@ function remove() {
 
 async function backup() {
   const next = { ...state, backupAt: Date.now(), backupCount: state.items.length };
+  if (host) { host.post('export', JSON.stringify(next)); if (commit(next)) render(); return; }
   const name = `tsuzuku-${today()}.json`, body = JSON.stringify(next);
   const file = new File([body], name, { type: 'application/json' });
   if ((ios || /Android/.test(navigator.userAgent)) && navigator.canShare?.({ files: [file] })) {
@@ -345,11 +351,14 @@ const ACTS = {
   fix: b => { $('#done').close(); openForm(state.items.find(i => i.id === b.dataset.id)); },
   delete: remove,
   backup,
+  health: () => host.post('health', ''),
   import: () => $('#file').click(),
   install: async () => { const p = installPrompt; installPrompt = null; await p.prompt(); render(); },
   wipe: () => {
-    if (!confirm(`記録${state.items.length}件と設定をすべて消します。元に戻せません。`)) return;
-    if (commit(L.emptyState())) { view = 'home'; render(true); toast('すべて消しました'); }
+    const msg = `記録${state.items.length}件と設定をすべて消します。元に戻せません。`;
+    const go = () => { if (commit(L.emptyState())) { view = 'home'; render(true); toast('すべて消しました'); } };
+    if (viaShortcut) toast(msg, 'すべて消す', go); // Scriptable の画面では confirm が出ない
+    else if (confirm(msg)) go();
   },
 };
 document.addEventListener('click', e => {
@@ -388,5 +397,21 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('storage', e => { if (e.key === KEY) { state = load(); render(); } });
 
+// アプリ側から呼ばれる。ヘルスケアの運動を受け取って記録に足す
+if (host) window.tsuzuku = {
+  toast,
+  receive(items, manual, last) {
+    if (last) host.last = last;
+    const first = !host.linked;
+    host.linked = true;
+    const r = L.mergeBand(state, items.map(L.cleanItem).filter(Boolean));
+    if ((r.added || r.merged) && !commit(r.state)) return;
+    render();
+    if (r.added || r.merged) toast(`ヘルスケアから${[r.added && `${r.added}件を追加`, r.merged && `${r.merged}件に数値を補完`].filter(Boolean).join('、')}`);
+    else if (manual) toast(first ? '連携しました。運動が見つかり次第、ここに入ります' : '新しい運動はありませんでした');
+  },
+};
+
 render();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (host) host.post('ready', '');
+else if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
