@@ -1,6 +1,8 @@
 import * as L from './logic.js';
+import * as B from './body.js';
+import * as U from './bodyui.js';
 
-const KEY = 'fit.v1';
+const KEY = 'fit.v1', BODY = 'fit.body.v1';
 // iPhone アプリ（ios/）や Scriptable（scriptable/main.src.js）の中で動いているときだけ存在する。保存先はそちらのファイルになる
 const host = window.__host || null;
 const viaShortcut = host?.kind === 'scriptable';
@@ -36,10 +38,24 @@ function commit(next) {
   return true;
 }
 
+// からだのデータとルートは量が多いので、運動の記録とは別に保存する
+let body = loadBody();
+function loadBody() {
+  if (host) return B.cleanBody(host.body);
+  try { return B.cleanBody(JSON.parse(localStorage.getItem(BODY))); } catch { return B.emptyBody(); }
+}
+function commitBody(next) {
+  if (host) { host.post('body', JSON.stringify(next)); body = next; return true; }
+  try { localStorage.setItem(BODY, JSON.stringify(next)); } catch { toast('保存できませんでした。端末の空き容量を確認してください'); return false; }
+  body = next;
+  return true;
+}
+
 /* ---------- 部品 ---------- */
 
 const lanes = `<svg class="lanes" viewBox="0 0 400 360" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">${[70, 116, 162, 208, 254, 300].map(r => `<path d="M${400 - r * .55} -10V${60}A${r} ${r} 0 0 0 ${400 - r * .55 + r} ${60 + r}H420"/>`).join('')}</svg>`;
-const slim = title => `<div class="track slim">${lanes}<h1>${title}</h1></div>`;
+const gear = `<button class="gear" data-go="set" aria-label="設定">${U.icon('set')}</button>`;
+const slim = (title, back, extra = '') => `<div class="track slim">${lanes}<div class="bar1">${back ? `<button class="backbtn" data-act="back">${U.icon('back')}<span>${back}</span></button>` : ''}<h1>${title}</h1>${back ? '' : gear}</div>${extra}</div>`;
 
 function weekPills(ws) {
   const t = today();
@@ -55,14 +71,13 @@ function weekPills(ws) {
 }
 
 function itemRow(i) {
-  const pace = i.type === 'run' && i.km ? i.min / i.km : 0;
   const det = [
     i.km && `${L.fmt(i.km, 2)}km`,
-    pace && pace < 30 && `${Math.floor(pace)}分${String(Math.floor(pace % 1 * 60)).padStart(2, '0')}秒/km`,
-    i.kcal && `${L.fmt(i.kcal)}kcal`, i.hr && `平均${i.hr}bpm`, i.steps && `${L.fmt(i.steps)}歩`,
-    ['', '楽だった', 'ちょうどいい', 'きつかった'][i.feel || 0], i.memo && esc(i.memo),
-  ].filter(Boolean).join('・');
-  return `<li><button data-edit="${esc(i.id)}"><time datetime="${i.date}">${md(i.date)}<small>${dow(i.date)}曜</small></time><span><strong>${esc(L.nameOf(i))}</strong>${det ? `<span class="det">${det}</span>` : ''}</span><span class="min"><b>${i.min}</b> 分</span></button></li>`;
+    i.type === 'run' && i.km && i.min / i.km < 30 && `${U.paceText(i.min * 60, i.km)}/km`,
+    i.hr && `${i.hr}bpm`, !i.km && !i.hr && i.kcal && `${L.fmt(i.kcal)}kcal`,
+  ].filter(Boolean).join('・') || ['', '楽だった', 'ちょうどいい', 'きつかった'][i.feel || 0];
+  const t = body.tracks[i.id];
+  return `<li><button data-open="${esc(i.id)}"><time datetime="${i.date}">${md(i.date)}<small>${dow(i.date)}曜</small></time><span class="what"><span><strong>${esc(L.nameOf(i))}</strong>${det ? `<span class="det">${det}</span>` : ''}</span>${t ? U.route(t, { w: 52, h: 44, mini: true }) : ''}</span><span class="min"><b>${i.min}</b> 分</span></button></li>`;
 }
 const byNew = (a, b) => (a.date === b.date ? b.at - a.at : a.date < b.date ? 1 : -1);
 const list = items => `<ul class="list">${[...items].sort(byNew).map(itemRow).join('')}</ul>`;
@@ -89,12 +104,13 @@ function home() {
     .sort((a, b) => b.value / b.next - a.value / a.next).slice(0, 2);
   const unsaved = state.items.length - state.backupCount;
   return `<div class="track">${lanes}
-    <h1>今週動いた日</h1>
+    <div class="bar1"><h1>今週動いた日</h1>${gear}</div>
     <p class="score"><b>${ws.done}</b><span>/ <b>${ws.goal}</b> 日</span></p>
     <p class="say">${L.sayWeek(state, ws, today())}</p>
     ${weekPills(ws)}<p class="unit">数字は分。60分で満タン</p>
   </div>
   ${installCard()}
+  ${U.strip(body, today())}
   ${favs.length ? `<section><h2>いつものを1タップで記録</h2><div class="quick">${favs.map((f, k) => `<button data-fav="${k}"><span>${esc(L.nameOf(f))}</span><span><b>${f.min}</b> <small>分</small></span></button>`).join('')}</div></section>`
     : `<section><h2>週に何日、動きたい？</h2>${goalPicker(ws.goal)}<p class="note">少なめがおすすめです。毎日でなくても、週の目標を守れば「連続」は続きます。</p><div class="row"><button class="main" data-act="add">最初の1回を記録する</button></div></section>`}
   ${near.length ? `<section><h2>もうすぐ届く節目</h2><ul class="next">${near.map(m => `<li><div><span>${m.name}${L.stepLabel(m.id, m.next) ? `：${L.stepLabel(m.id, m.next)}` : ''}</span><small>${N(L.fmt(m.value))} / ${L.fmt(m.next)}${m.unit}</small></div><span class="bar"><i style="--w:${m.value / m.next * 100}%"></i></span></li>`).join('')}</ul></section>` : ''}
@@ -119,7 +135,7 @@ function log() {
   }).join('');
   const shown = picked ? items.filter(i => i.date === picked) : items;
   const sum = L.totals(items);
-  return `${slim('履歴')}<section>
+  return `${slim('運動')}<section>
     <div class="month"><button data-month="-1" aria-label="前の月">‹</button><h2>${y}年${m}月</h2><button data-month="1" aria-label="次の月" ${month >= t.slice(0, 7) ? 'disabled' : ''}>›</button></div>
     <div class="cal">${DOW.map(d => `<span>${d}</span>`).join('')}${'<span></span>'.repeat(blanks)}${cells}</div>
   </section>
@@ -172,6 +188,43 @@ function grow() {
   <section><h2>手に入れた節目</h2>${ms.map(m => `<h3>${m.name}</h3><ul class="bibs">${m.reached.slice(-3).map(s => bib(m, s)).join('')}${m.next ? bib(m, m.next, true) : ''}</ul>`).join('')}</section>`;
 }
 
+/* ---------- からだ・運動の詳細 ---------- */
+
+let vitalKey = 'hr', span = 'week', pick = 0, openId = null, mapOn = false, from = 'home', keptScroll = 0;
+const guide = () => `<p>${host ? `心拍・睡眠・歩数・消費カロリーは、ヘルスケアから自動で入ります。血中酸素・ストレス・睡眠の深さは、Xiaomi から書き出したファイルで入ります。` : 'Xiaomi から書き出したファイルを選ぶと、心拍・睡眠・歩数・血中酸素・ストレスがまとめて入ります。'}</p>
+  <div class="row">${viaShortcut ? '<button class="main" data-act="body-guide">設定の手順を見る</button>' : ''}<button class="${viaShortcut ? 'sub' : 'main'}" data-act="import">ファイルを選ぶ</button></div>
+  <p class="note">選ぶのは、名前が <strong>hlth_center_fitness_data.csv</strong> で終わるファイルです。用意のしかたは「設定」にあります。</p>`;
+const vitalsView = () => slim('からだ') + U.vitals(body, today(), guide());
+const vitalView = () => slim(U.METRICS[vitalKey].name, 'からだ') + U.vital(body, vitalKey, span, pick, today());
+function openVital(k) { vitalKey = k; span = k === 'hr' ? 'day' : 'week'; pick = U.lastWith(U.series(body, k, span, today()).cols); go('vital'); }
+function activityView() {
+  const i = state.items.find(x => x.id === openId);
+  if (!i) return slim('運動', '戻る');
+  const time = i.mi ? new Date(L.startedAt(i)).toLocaleTimeString('ja-JP', { hour: 'numeric', minute: '2-digit' }) : '';
+  return `${slim(esc(L.nameOf(i)), '戻る', `<p class="sub1">${md(i.date)}（${dow(i.date)}）${time}</p>`)}${U.activity(i, body, { year: new Date().getFullYear(), born: state.born, map: mapOn })}
+    <section><div class="row"><button class="sub" data-edit="${esc(i.id)}">記録を直す</button>${body.tracks[i.id] ? '<button class="plain" data-act="untrack">ルートを外す</button>' : ''}</div></section>`;
+}
+function go(next) { if (VIEWS[view] !== activityView && view !== 'vital') { from = view; keptScroll = scrollY; } view = next; render(true); }
+function scrub(x) {
+  const box = $('#scrub'), svg = box.firstElementChild, r = svg.getBoundingClientRect(), { cols } = U.series(body, vitalKey, span, today());
+  setPick(Math.floor((x - r.left) / (r.width * svg.dataset.w) * cols.length), cols);
+}
+function setPick(n, cols = U.series(body, vitalKey, span, today()).cols) {
+  n = Math.max(0, Math.min(cols.length - 1, n));
+  if (n === pick) return;
+  pick = n;
+  $('#scrub').innerHTML = U.vitalPlot(body, vitalKey, span, pick, today());
+  $('#scrub').setAttribute('aria-valuenow', pick); $('#scrub').setAttribute('aria-valuetext', cols[pick].label);
+  $('#reading').innerHTML = U.reading(vitalKey, cols[pick], span);
+}
+let dragging = false;
+document.addEventListener('pointerdown', e => { if (e.target.closest('#scrub')) { dragging = true; scrub(e.clientX); } });
+document.addEventListener('pointermove', e => { if (dragging && $('#scrub')) scrub(e.clientX); });
+// 指を離したら、睡眠の内訳など下の表示もまとめて更新する
+const drop = () => { if (!dragging) return; dragging = false; if (view === 'vital') render(); };
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, drop);
+document.addEventListener('keydown', e => { if (e.target.id === 'scrub' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); setPick(pick + (e.key === 'ArrowRight' ? 1 : -1)); } });
+
 /* ---------- 設定 ---------- */
 
 const goalPicker = goal => `<fieldset class="days"><legend>週の目標（日）</legend>${[1, 2, 3, 4, 5, 6, 7].map(d => `<label><input type="radio" name="goal" value="${d}" ${d === goal ? 'checked' : ''} aria-label="週${d}日"><span>${d}</span></label>`).join('')}</fieldset>`;
@@ -181,25 +234,31 @@ function settings() {
   const last = state.backupAt ? `最後の書き出し：${new Date(state.backupAt).toLocaleDateString('ja-JP')}` : 'まだ書き出していません。';
   return `${slim('設定')}
   <section><h2>目標</h2>${goalPicker(goal)}<p class="note">変更は今週から効きます。過去の週の達成はそのまま残ります。</p></section>
+  <section><h2>心拍ゾーン</h2><label class="field">生まれ年（西暦）<input id="born" type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear()}" value="${state.born || ''}" placeholder="例：1985"></label><p class="note">最大心拍（220−年齢）を見積もって、運動の強さを5段階に分けるために使います。</p></section>
   ${host ? `<section><h2>ヘルスケアとの連携</h2>
     <p>${host.linked ? (viaShortcut ? 'ショートカットが動くたびに、新しい運動を取り込みます。' : 'アプリを開くたびに、新しい運動を自動で取り込みます。') : 'バンドで測った運動を、iPhone の「ヘルスケア」経由で自動で記録します。'}</p>
     <div class="row"><button class="main" data-act="health">${host.linked ? '今すぐ取り込む' : viaShortcut ? '設定の手順を見る' : 'ヘルスケアと連携'}</button></div>
-    ${host.last ? `<p class="note">最後に届いたのは${esc(host.last.when)}、${host.last.count}件${host.last.unread ? `（読めなかったもの${host.last.unread}件）` : ''}。</p>${host.last.unread || !host.last.count ? `<details><summary>届いた内容を見る</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(host.last.sample || '（空でした）')}</p></details>` : ''}` : ''}
+    ${host.last ? `<p class="note">最後に届いたのは${esc(host.last.when)}、運動${host.last.count}件${host.last.bodyDays ? `・からだのデータ${host.last.bodyDays}日分` : ''}${host.last.bad?.length ? `（${host.last.bad.map(esc).join('・')}は読めず）` : ''}${host.last.unread ? `（読めなかったもの${host.last.unread}件）` : ''}。</p>${host.last.unread || host.last.bad?.length || !(host.last.count || host.last.bodyDays) ? `<details><summary>届いた内容を見る</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(host.last.sample || '（空でした）')}</p></details>` : ''}` : ''}
     <details><summary>運動が入ってこないとき</summary><ol>
       <li>Mi Fitness の「プロフィール」→「第三者データ」で、ヘルスケアへの共有をオンにする</li>
       <li>Mi Fitness を開いて、バンドの同期が終わるまで待つ</li>
       <li>iPhone の「ヘルスケア」アプリ右上の自分のアイコン →「アプリ」→「つづく」で、すべてオンになっているか確かめる</li>
     </ol></details></section>` : ''}
   <section><h2>${host ? 'ファイルから取り込む' : 'Xiaomi Smart Band の記録を取り込む'}</h2>
-    <p>Mi Fitness から書き出したファイルを選ぶと、ワークアウトの時間・距離・消費カロリー・平均心拍がまとめて入ります。</p>
+    <p>Mi Fitness から書き出したファイル（運動・からだのデータ）と、GPSのファイル（GPX・TCX）を読み込めます。まとめて選んでも大丈夫です。</p>
     <div class="row"><button class="main" data-act="import">ファイルを選ぶ</button></div>
     <p class="note">同じ日・同じ種目の手入力があれば、重複させずに数値だけバンドの値に置き換えます。何度取り込んでも二重にはなりません。</p>
     <details><summary>ファイルの用意のしかた</summary><ol>
       <li>Mi Fitness アプリで、クラウド同期をオンにしておく</li>
       <li>ブラウザで account.xiaomi.com にログインし、「プライバシー」→「データを管理」→「Mi Fitness」のダウンロードを選ぶ</li>
       <li>届いたメールからファイルをダウンロードし、メールに書かれたパスワードで解凍する</li>
-      <li>名前が <strong>hlth_center_sport_record.csv</strong> で終わるファイルを、上のボタンから選ぶ</li>
+      <li>名前が <strong>hlth_center_sport_record.csv</strong>（運動）と <strong>hlth_center_fitness_data.csv</strong>（からだ）で終わる2つを、上のボタンから選ぶ</li>
     </ol><p class="note">画面の文言は変わることがあります。メールは数分で届くことが多いですが、混み具合によります。</p></details>
+    <details><summary>GPSのルートを入れるには</summary><ol>
+      <li>Mi Fitness の「プロフィール」→「第三者データ」で、Strava（無料）と連携する</li>
+      <li>運動のあと、ブラウザで strava.com を開き、その運動の「…」から「GPXをエクスポート」を選ぶ</li>
+      <li>保存した GPX を、上のボタンから選ぶ。時刻の合う運動に自動で付きます</li>
+    </ol><p class="note">ルートは自宅の場所が分かる情報です。バックアップのファイルにも入るので、人に渡すときは気をつけてください。「地図を重ねる」を押したときだけ、その付近の地図画像を国土地理院から読み込みます。</p></details>
   </section>
   <section><h2>バックアップ</h2>
     <p>記録はこのスマホの中だけにあります。機種変更やデータ消去に備えて、ときどき書き出してください。</p>
@@ -210,11 +269,11 @@ function settings() {
 
 /* ---------- 描画 ---------- */
 
-const VIEWS = { home, log, grow, set: settings };
+const VIEWS = { home, log, body: vitalsView, grow, set: settings, vital: vitalView, act: activityView };
 let view = 'home';
 function render(top) {
   $('#view').innerHTML = VIEWS[view]();
-  for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === (view === 'vital' ? 'body' : view === 'act' ? from : view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (top) { scrollTo(0, 0); $('#view').focus({ preventScroll: true }); }
 }
 let toastTimer;
@@ -292,9 +351,13 @@ function add(item) {
 function remove() {
   const gone = editing, before = state;
   if (!commit({ ...state, items: state.items.filter(i => i.id !== gone.id), skip: gone.mi ? [...state.skip, gone.mi] : state.skip })) return;
-  $('#sheet').close(); render();
+  const was = body, { [gone.id]: _t, ...tracks } = body.tracks, { [gone.id]: _h, ...hrs } = body.hrs;
+  if (_t || _h) commitBody({ ...body, tracks, hrs });
+  $('#sheet').close();
+  if (view === 'act') view = from;
+  render();
   toast('削除しました', '元に戻す', () => {
-    if (commit({ ...state, items: [...state.items, gone], skip: before.skip })) render();
+    if (commit({ ...state, items: [...state.items, gone], skip: before.skip })) { if (_t || _h) commitBody(was); render(); }
   });
 }
 
@@ -302,9 +365,9 @@ function remove() {
 
 async function backup() {
   const next = { ...state, backupAt: Date.now(), backupCount: state.items.length };
-  if (host) { host.post('export', JSON.stringify(next)); if (commit(next)) render(); return; }
-  const name = `tsuzuku-${today()}.json`, body = JSON.stringify(next);
-  const file = new File([body], name, { type: 'application/json' });
+  if (host) { host.post('export', JSON.stringify({ ...next, body })); if (commit(next)) render(); return; }
+  const name = `tsuzuku-${today()}.json`;
+  const file = new File([JSON.stringify({ ...next, body })], name, { type: 'application/json' });
   if ((ios || /Android/.test(navigator.userAgent)) && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; return download(file, name, next); }
     if (commit(next)) render();
@@ -317,27 +380,49 @@ function download(file, name, next) {
   if (commit(next)) render();
   toast('バックアップを書き出しました');
 }
+let gpxFor = null;
 async function readFiles(files) {
-  let next = state, added = 0, merged = 0, already = 0, unreadable = 0, known = 0;
-  for (const f of files) {
-    const src = await f.text();
-    const band = L.parseBandCSV(src);
+  let next = state, nb = body, added = 0, merged = 0, already = 0, unreadable = 0, known = 0, days = 0, routes = 0, last = null;
+  const hr = [], notes = new Set(), src = [];
+  for (const f of files) src.push([f.name, await f.text()]);
+  // 運動の記録を先に読む。心拍やルートを、その運動に結びつけるため
+  src.sort((a, b) => /<(gpx|TrainingCenter)/i.test(a[1].slice(0, 2000)) - /<(gpx|TrainingCenter)/i.test(b[1].slice(0, 2000)));
+  for (const [, text] of src) {
+    const band = L.parseBandCSV(text);
     if (band) {
       const r = L.mergeBand(next, band.items);
       next = r.state; added += r.added; merged += r.merged; already += r.already; unreadable += band.unreadable; known++;
       continue;
     }
+    const fit = B.parseFitnessCSV(text);
+    if (fit) { known++; days += Object.keys(fit.days).length; nb = { ...nb, days: B.mergeDays(nb.days, fit.days) }; for (const x of fit.hr) hr.push(x); if (!fit.used) notes.add('からだのデータは見つかりませんでした'); continue; }
+    const g = B.attachTrack(next, nb, text, src.length === 1 ? gpxFor : null);
+    if (g) {
+      known++;
+      if (g.error) notes.add(g.error === 'time' ? 'ルートに時刻が入っていないため読めませんでした' : 'ルートが短すぎるため除外しました');
+      else { next = g.state; nb = g.body; routes++; last = g.item.id; if (g.added) added++; }
+      continue;
+    }
     let raw = null;
-    try { raw = JSON.parse(src); } catch { /* JSON でもない */ }
-    if (raw && Array.isArray(raw.items)) { const r = L.mergeBackup(next, raw); next = r.state; added += r.added; known++; }
+    try { raw = JSON.parse(text); } catch { /* JSON でもない */ }
+    if (raw && Array.isArray(raw.items)) {
+      const r = L.mergeBackup(next, raw), b = B.cleanBody(raw.body), ids = new Set(r.state.items.map(i => i.id)), mine = o => Object.fromEntries(Object.entries(o).filter(([k]) => ids.has(k)));
+      next = r.state; added += r.added; known++;
+      if (!next.born && raw.born) next = { ...next, born: L.cleanState(raw).born };
+      days += Object.keys(b.days).length;
+      nb = { ...nb, days: B.mergeDays(nb.days, b.days), tracks: { ...mine(b.tracks), ...nb.tracks }, hrs: B.addHrs(mine(b.hrs), nb.hrs) };
+    }
   }
   if (!known) {
-    const zip = [...files].some(f => /\.(zip|7z|rar)$/i.test(f.name));
-    return toast(zip ? '先に解凍してから、中のCSVファイルを選んでください' : '読み込めるファイルではありませんでした。hlth_center_sport_record.csv を選んでください');
+    const zip = src.some(([n]) => /\.(zip|7z|rar)$/i.test(n));
+    return toast(zip ? '先に解凍してから、中のファイルを選んでください' : '読み込めるファイルではありませんでした。Mi Fitness のCSV、GPX、バックアップを選べます');
   }
-  if ((added || merged) && !commit(next)) return;
+  if (hr.length) nb = { ...nb, hrs: B.addHrs(nb.hrs, B.workoutHr(next.items, hr)) };
+  if (next !== state && !commit(next)) return;
+  if (nb !== body && !commitBody(nb)) return;
+  if (routes === 1 && src.length === 1) { openId = last; if (view !== 'act') { go('act'); } }
   render();
-  toast([`${added}件を追加`, merged && `${merged}件に数値を補完`, already && `${already}件は取り込み済み`, unreadable && `${unreadable}件は1分未満などで除外`].filter(Boolean).join('、'));
+  toast([added && `${added}件を追加`, merged && `${merged}件に数値を補完`, routes && `ルート${routes}件を反映`, days && `からだのデータ${days}日分を反映`, already && `${already}件は取り込み済み`, unreadable && `${unreadable}件は1分未満などで除外`, ...notes].filter(Boolean).join('、') || '新しい記録はありませんでした');
 }
 
 /* ---------- 操作 ---------- */
@@ -352,11 +437,20 @@ const ACTS = {
   delete: remove,
   backup,
   health: () => host.post('health', ''),
-  import: () => $('#file').click(),
+  import: () => { gpxFor = null; $('#file').click(); },
   install: async () => { const p = installPrompt; installPrompt = null; await p.prompt(); render(); },
+  back: () => { view = view === 'vital' ? 'body' : from; render(); scrollTo(0, view === from ? keptScroll : 0); },
+  map: () => { mapOn = !mapOn; render(); document.querySelector('[data-act=map]').focus(); },
+  gpx: () => { gpxFor = openId; $('#file').click(); },
+  untrack: () => {
+    const was = body, { [openId]: _, ...tracks } = body.tracks;
+    if (commitBody({ ...body, tracks })) { render(); toast('ルートを外しました', '元に戻す', () => { if (commitBody(was)) render(); }); }
+  },
+  born: () => { view = 'set'; render(true); $('#born').scrollIntoView({ block: 'center' }); $('#born').focus(); },
+  'body-guide': () => host.post('guide', 'body'),
   wipe: () => {
-    const msg = `記録${state.items.length}件と設定をすべて消します。元に戻せません。`;
-    const go = () => { if (commit(L.emptyState())) { view = 'home'; render(true); toast('すべて消しました'); } };
+    const msg = `記録${state.items.length}件と、からだのデータ、設定をすべて消します。元に戻せません。`;
+    const go = () => { if (commit(L.emptyState()) && commitBody(B.emptyBody())) { view = 'home'; render(true); toast('すべて消しました'); } };
     if (viaShortcut) toast(msg, 'すべて消す', go); // Scriptable の画面では confirm が出ない
     else if (confirm(msg)) go();
   },
@@ -367,6 +461,9 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.act) ACTS[d.act](b);
   else if (d.go) { view = d.go; picked = null; month = today().slice(0, 7); pickedWeek = 11; render(true); }
+  else if (d.open) { openId = d.open; mapOn = false; go('act'); }
+  else if (d.vital) openVital(d.vital);
+  else if (d.span) { span = d.span; pick = U.lastWith(U.series(body, vitalKey, span, today()).cols); render(); document.querySelector(`[data-span=${span}]`).focus(); }
   else if (d.edit) openForm(state.items.find(i => i.id === d.edit));
   else if (d.fav) { const f = L.favourites(state.items)[d.fav]; add(L.cleanItem({ type: f.type, name: f.name, min: f.min, date: today() })); }
   else if (d.min) { minTouched = true; field('error').hidden = true; setMin(Math.max(1, Math.min(1440, (Number(field('min').value) || 0) + Number(d.min)))); }
@@ -381,6 +478,11 @@ document.addEventListener('change', e => {
       render(); document.querySelector('[name=goal]:checked').focus();
     }
   } else if (e.target.name === 'type') syncType();
+  else if (e.target.id === 'born') {
+    const y = Number(e.target.value), age = new Date().getFullYear() - y;
+    if (e.target.value && !(age >= 5 && age <= 110)) return toast('西暦4けたで入れてください（例：1985）');
+    if (commit({ ...state, born: y || 0 })) toast(y ? '保存しました' : '生まれ年を消しました');
+  }
 });
 field('min').addEventListener('input', () => { minTouched = true; setMin(field('min').value); });
 $('#form').addEventListener('input', () => { field('error').hidden = true; });
@@ -395,19 +497,23 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden || shownDay === today()) return;
   shownDay = today(); month = shownDay.slice(0, 7); picked = null; pickedWeek = 11; render();
 });
-addEventListener('storage', e => { if (e.key === KEY) { state = load(); render(); } });
+addEventListener('storage', e => { if (e.key === KEY || e.key === BODY) { state = load(); body = loadBody(); render(); } });
 
 // アプリ側から呼ばれる。ヘルスケアの運動を受け取って記録に足す
 if (host) window.tsuzuku = {
   toast,
-  receive(items, manual, last) {
+  receive(items, manual, last, days, hr) {
     if (last) host.last = last;
     const first = !host.linked;
     host.linked = true;
     const r = L.mergeBand(state, items.map(L.cleanItem).filter(Boolean));
     if ((r.added || r.merged) && !commit(r.state)) return;
+    const next = { ...body, days: B.mergeDays(body.days, days || {}), hrs: B.addHrs(body.hrs, B.workoutHr(state.items, hr || [])) };
+    const fresh = JSON.stringify(next) !== JSON.stringify(body);
+    if (fresh) commitBody(next);
     render();
     if (r.added || r.merged) toast(`ヘルスケアから${[r.added && `${r.added}件を追加`, r.merged && `${r.merged}件に数値を補完`].filter(Boolean).join('、')}`);
+    else if (manual && fresh) toast('からだのデータを更新しました');
     else if (manual) toast(first ? '連携しました。運動が見つかり次第、ここに入ります' : '新しい運動はありませんでした');
   },
 };

@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="description" content="自分専用の運動記録">
-<!-- 記録を外に送らないための制限：同じ場所のファイル以外とは通信できない -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<!-- 記録を外に送らないための制限：同じ場所のファイル以外とは通信できない。例外は、ルート画面で「地図を重ねる」を押したときの地図画像（国土地理院）だけ -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cyberjapandata.gsi.go.jp; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#bf3a1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,11 +22,11 @@
 <main id="view" tabindex="-1"><noscript><p class="empty">このアプリには JavaScript が必要です。</p></noscript></main>
 
 <nav id="nav" aria-label="画面の切り替え">
-  <button data-go="home">ホーム</button>
-  <button data-go="log">履歴</button>
-  <button id="add" data-act="add">記録する</button>
-  <button data-go="grow">成長</button>
-  <button data-go="set">設定</button>
+  <button data-go="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4Z"/></svg>今日</button>
+  <button data-go="log"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.5h16M8 3.5V7M16 3.5V7"/></svg>運動</button>
+  <button id="add" data-act="add" aria-label="記録する"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-go="body"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11Z"/></svg>からだ</button>
+  <button data-go="grow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V9M17 20V4"/></svg>成長</button>
 </nav>
 
 <dialog id="sheet" aria-labelledby="sheet-title">

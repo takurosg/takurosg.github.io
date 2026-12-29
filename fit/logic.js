@@ -25,7 +25,7 @@ const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ym
 
 /* ---------- 状態 ---------- */
 
-export const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0 });
+export const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0, born: 0 });
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const pos = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? n : undefined; };
@@ -69,6 +69,7 @@ export function cleanState(raw) {
   s.skip = (Array.isArray(raw.skip) ? raw.skip : []).filter(x => typeof x === 'string');
   s.backupAt = pos(raw.backupAt, 1e14) || 0;
   s.backupCount = pos(raw.backupCount, 1e7) || 0;
+  s.born = Number.isInteger(raw.born) && raw.born >= 1900 && raw.born <= 2100 ? raw.born : 0;
   return s;
 }
 
@@ -271,6 +272,8 @@ export function parseBandCSV(src) {
 
 // mi は「開始時刻（UNIX秒）-出どころ」。CSV とヘルスケアの両方から同じ運動が来ても、開始が2分以内なら同じとみなす
 const startOf = mi => Number(/^\d{9,11}(?=-)/.exec(mi)?.[0]) || 0;
+// 実際に動き始めた時刻。手入力にバンドの値を重ねた記録では、at は入力した時刻のままなので mi を優先する
+export const startedAt = item => startOf(item.mi) * 1000 || item.at;
 function knownStarts(state) {
   const list = [...state.items.map(i => i.mi).filter(Boolean), ...state.skip];
   const ids = new Set(list), starts = list.map(startOf).filter(Boolean);

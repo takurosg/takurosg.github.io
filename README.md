@@ -13,6 +13,7 @@
 ### iPhoneのウィジェットとヘルスケア連携
 
 無料アプリの Scriptable と Actions を使う。手順は `fit/setup.html`。
-`fit/` の画面や `logic.js`、`scriptable/main.src.js` を変えたら `node fit/build.mjs` で `fit/scriptable/` の2ファイルを作り直す。
+計算は `logic.js`（運動・週の目標）と `body.js`（心拍・睡眠・GPSルート）、見た目は `app.js` と `bodyui.js`。
+`fit/` の画面や計算、`scriptable/main.src.js` を変えたら `node fit/build.mjs` で `fit/scriptable/` の2ファイルを作り直す。
 
 `ios/` は専用アプリ版（Xcodeプロジェクト）。まだ動作確認が済んでおらず、使っていない。

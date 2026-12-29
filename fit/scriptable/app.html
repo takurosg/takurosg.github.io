@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="description" content="自分専用の運動記録">
-<!-- 記録を外に送らないための制限：同じ場所のファイル以外とは通信できない -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<!-- 記録を外に送らないための制限：同じ場所のファイル以外とは通信できない。例外は、ルート画面で「地図を重ねる」を押したときの地図画像（国土地理院）だけ -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: https://cyberjapandata.gsi.go.jp; base-uri 'none'; form-action 'none'">
 <!--HOST-->
 <meta name="theme-color" content="#bf3a1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,6 +22,7 @@
   --track: #bf3a1d; --track-deep: #96290f; --on-track: #fff; --sun: #ffd23f;
   --bg: #fff; --ink: #221a18; --soft: #6b5f5b; --line: #e6dfdc; --fill: #f5f1ef;
   --mark: #bf3a1d; --mark-off: #d9cdc8; --danger: #b3261e;
+  --hr: #bf3a1d; --sleep: #4b53b0; --steps: #1f7a5c; --kcal: #a85f00; --spo2: #1c6c98; --stress: #7b4a9e;
   --num: Numerals, "Arial Narrow", sans-serif;
   --gut: max(18px, env(safe-area-inset-left, 0px));
   --nav: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -31,6 +32,7 @@
     --track: #a83017; --track-deep: #7a1f0b;
     --bg: #171211; --ink: #f4eeeb; --soft: #b3a6a1; --line: #3a302d; --fill: #241d1b;
     --mark: #e8674a; --mark-off: #54463f; --danger: #ff8a7a;
+    --hr: #f07355; --sleep: #929af0; --steps: #4fb892; --kcal: #e0a040; --spo2: #5fb0de; --stress: #bd8be0;
   }
 }
 
@@ -154,10 +156,10 @@ details ol { padding-left: 1.4em; font-size: 15px; } details li { margin-bottom:
 section .row { margin-top: 12px; } section .note { margin-top: 8px; }
 
 /* ---------- 下のナビ ---------- */
-nav { position: fixed; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr 1.55fr 1fr 1fr; align-items: center; height: var(--nav); padding: 0 max(8px, calc(50vw - 310px)) env(safe-area-inset-bottom, 0px); background: var(--bg); border-top: 1px solid var(--line); }
-nav button { height: 56px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--soft); }
-nav [aria-current] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 3px; text-underline-offset: 8px; }
-nav #add { height: 48px; margin: 0 4px; border-radius: 24px; background: var(--track); color: #fff; font-size: 16px; font-weight: 700; }
+nav { position: fixed; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr 72px 1fr 1fr; align-items: center; height: var(--nav); padding: 0 max(8px, calc(50vw - 310px)) env(safe-area-inset-bottom, 0px); background: var(--bg); border-top: 1px solid var(--line); }
+nav button { display: grid; justify-items: center; align-content: center; gap: 2px; height: 58px; padding: 0; border: 0; background: none; font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--soft); }
+nav [aria-current] { color: var(--mark); }
+nav #add { width: 60px; height: 48px; margin: 0 auto; border-radius: 24px; background: var(--track); color: #fff; }
 
 /* ---------- 入力シート ---------- */
 dialog { border: 0; padding: 0; color: var(--ink); background: var(--bg); max-width: 620px; width: 100%; }
@@ -194,17 +196,95 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-app
 #toast { position: fixed; left: 50%; bottom: calc(var(--nav) + 14px); z-index: 3; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 20px; border-radius: 26px; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 600; }
 #toast button { min-height: 40px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* ---------- 印・見出しの帯 ---------- */
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bar1 { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.bar1 h1 { flex: 1; }
+.gear, .backbtn { display: flex; align-items: center; gap: 2px; min-width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; font-size: 15px; }
+.gear { justify-content: center; margin-right: -10px; }
+.backbtn { margin-left: -8px; padding-right: 8px; }
+.track .bar1:has(.backbtn) h1 { text-align: center; } .track .bar1:has(.backbtn)::after { content: ""; width: 70px; }
+.sub1 { text-align: center; font-size: 14px; font-weight: 600; }
+
+/* 指標ごとの色。1つの指標はどの画面でも同じ色 */
+.t-hr { --c: var(--hr); } .t-sleep { --c: var(--sleep); } .t-steps { --c: var(--steps); } .t-kcal { --c: var(--kcal); } .t-spo2 { --c: var(--spo2); } .t-stress { --c: var(--stress); }
+.big { font: 700 38px/1 var(--num); letter-spacing: .005em; }
+.big small, .stats small, .splits small { margin: 0 3px 0 2px; font: 600 13px/1 "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.cap { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; } .cap .ico { width: 19px; height: 19px; color: var(--c); }
+.cap em, .cmp em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 400; color: var(--soft); }
+
+/* 今日のからだ */
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.strip button { display: grid; gap: 8px; padding: 12px; border: 0; border-radius: 18px; background: var(--fill); text-align: left; }
+.strip .cap { font-size: 13px; gap: 4px; white-space: nowrap; } .strip .cap .ico { width: 17px; height: 17px; } .strip .big { font-size: 30px; }
+
+/* からだ */
+.focus p { font-size: 16px; line-height: 1.65; } .focus strong { display: block; font-size: 21px; line-height: 1.45; text-wrap: balance; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card { display: grid; gap: 10px; align-content: start; padding: 16px; border: 0; border-radius: 22px; background: var(--fill); text-align: left; }
+.card.wide { grid-column: 1 / -1; } .card.wide .big { font-size: 46px; }
+.card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.card:active, .strip button:active { background: var(--line); }
+.cmp { display: flex; font-size: 13px; color: var(--soft); }
+.split { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .aside { font: 700 19px/1 var(--num); color: var(--soft); white-space: nowrap; }
+.can { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 18px; list-style: none; }
+.can li { display: grid; justify-items: center; gap: 8px; padding: 16px 4px; border-radius: 18px; background: var(--fill); font-size: 13px; font-weight: 600; } .can .ico { width: 28px; height: 28px; color: var(--c); }
+
+/* グラフ */
+.plot, .spark { display: block; width: 100%; height: auto; } .spark { max-width: 150px; } .card.wide .spark { max-width: 200px; }
+.plot .grid { stroke: var(--line); } .plot .tick { fill: var(--soft); font: 11px "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.plot .on, .spark .on { fill: var(--c); } .plot .off, .spark .off { fill: var(--c); opacity: .42; } .spark .none { fill: var(--mark-off); }
+.plot .line, .spark .line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .spark .line, .plot .line:has(~ circle) { opacity: .5; }
+.plot .usual { fill: var(--c); opacity: .13; } .plot .cursor { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 3; } .plot .fillarea { fill: var(--c); opacity: .13; }
+#scrub { margin: 0 calc(var(--gut) * -.35); padding: 6px calc(var(--gut) * .35); border-radius: 14px; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+#reading { display: grid; gap: 6px; min-height: 78px; margin: 18px 0 6px; } #reading .big { font-size: 52px; } .sub2 { font-size: 14px; color: var(--soft); }
+.seg.fill { display: flex; } .seg.fill button { flex: 1; padding: 0; }
+.usualkey { background: var(--c) !important; opacity: .25; }
+.t-sleep { --s1: #2b3184; --s2: #6f77d1; --s3: #a9b0ec; --s4: #c9bdb8; }
+.plot .st-deep { fill: var(--s1); } .plot .st-light { fill: var(--s2); } .plot .st-rem { fill: var(--s3); } .plot .st-awake { fill: var(--s4); }
+.st-deep { background: var(--s1); } .st-light { background: var(--s2); } .st-rem { background: var(--s3); } .st-awake { background: var(--s4); }
+.plot .off[class*=st-] { opacity: .55; }
+.stages { display: flex; gap: 2px; height: 16px; } .stages i { border-radius: 4px; min-width: 3px; }
+.stagekeys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; list-style: none; font-size: 13px; color: var(--soft); } .stagekeys li { display: flex; align-items: center; gap: 6px; } .stagekeys i { width: 10px; height: 10px; border-radius: 3px; } .stagekeys b { margin-left: auto; color: var(--ink); font-weight: 600; }
+section > .stages { margin-top: 14px; } section > .stagekeys { margin-top: 10px; font-size: 14px; }
+.facts div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } .facts dt { color: var(--soft); } .facts dd { font-weight: 600; }
+
+/* 運動の詳細 */
+.withmap .tiles { opacity: .62; }
+.list .what { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .mini { width: 48px; height: 40px; flex: none; } .mini polyline { fill: none; stroke: var(--mark); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.routebox { background: var(--fill); overflow: hidden; } .route { display: block; width: 100%; height: auto; }
+.route polyline { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; } .route .under { stroke: var(--bg); stroke-width: 9; }
+.route .v0 { stroke: #f0b59f; } .route .v1 { stroke: #e58a6c; } .route .v2 { stroke: #d2603d; } .route .v3 { stroke: #a93518; } .route .v4 { stroke: #6d1a06; }
+.speedkey { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); } .speedkey i { width: 84px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f0b59f, #e58a6c, #d2603d, #a93518, #6d1a06); }
+.route .start { fill: var(--bg); stroke: var(--ink); stroke-width: 3; } .route .goal { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+.route .km circle { fill: var(--bg); stroke: var(--soft); } .route .km text { fill: var(--ink); font: 700 11px var(--num); } .route .scale path { fill: none; stroke: var(--soft); stroke-width: 1.5; } .route .scale text { fill: var(--soft); font: 11px "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.routefoot { display: flex; align-items: center; justify-content: space-between; padding: 4px var(--gut) 0; font-size: 14px; } .credit { padding: 0 var(--gut); font-size: 12px; color: var(--soft); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 12px; } .stats dt { font-size: 13px; color: var(--soft); } .stats dd { white-space: nowrap; } .stats b { font: 700 36px/1.1 var(--num); }
+.zones, .splits { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.zones li { display: grid; grid-template-columns: 108px 1fr 58px; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; } .zones small { display: block; font-size: 12px; line-height: 1.3; font-weight: 400; color: var(--soft); }
+.splits li { display: grid; grid-template-columns: 34px 1fr 74px; align-items: center; gap: 10px; } .splits li > span:first-child { font: 700 19px/1 var(--num); color: var(--soft); }
+.zones b, .splits b { font: 700 20px/1 var(--num); text-align: right; }
+.zbar { height: 18px; } .zbar i { display: block; width: var(--w); height: 100%; min-width: 2px; border-radius: 4px; background: var(--mark); } .splits .zbar i { opacity: .5; } .splits .zbar .best { opacity: 1; }
+.zbar .z0 { background: #f0b59f; } .zbar .z1 { background: #e58a6c; } .zbar .z2 { background: #d2603d; } .zbar .z3 { background: #a93518; } .zbar .z4 { background: #6d1a06; }
+#born { max-width: 180px; }
+@media (prefers-color-scheme: dark) {
+  .t-sleep { --s1: #6068d8; --s2: #8f97ee; --s3: #c3c8fa; --s4: #6b5b54; }
+  .route .v0, .zbar .z0 { stroke: #6e3324; background: #6e3324; } .route .v1, .zbar .z1 { stroke: #9c452e; background: #9c452e; } .route .v2, .zbar .z2 { stroke: #d05f40; background: #d05f40; } .route .v3, .zbar .z3 { stroke: #f08d6e; background: #f08d6e; } .route .v4, .zbar .z4 { stroke: #ffd0bf; background: #ffd0bf; }
+  .speedkey i { background: linear-gradient(90deg, #6e3324, #9c452e, #d05f40, #f08d6e, #ffd0bf); }
+  .withmap .tiles { filter: invert(.9) hue-rotate(180deg) saturate(.5); }
+}
 </style>
 </head>
 <body>
 <main id="view" tabindex="-1"><noscript><p class="empty">このアプリには JavaScript が必要です。</p></noscript></main>
 
 <nav id="nav" aria-label="画面の切り替え">
-  <button data-go="home">ホーム</button>
-  <button data-go="log">履歴</button>
-  <button id="add" data-act="add">記録する</button>
-  <button data-go="grow">成長</button>
-  <button data-go="set">設定</button>
+  <button data-go="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4Z"/></svg>今日</button>
+  <button data-go="log"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.5h16M8 3.5V7M16 3.5V7"/></svg>運動</button>
+  <button id="add" data-act="add" aria-label="記録する"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-go="body"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11Z"/></svg>からだ</button>
+  <button data-go="grow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V9M17 20V4"/></svg>成長</button>
 </nav>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
@@ -282,7 +362,7 @@ const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ym
 
 /* ---------- 状態 ---------- */
 
-const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0 });
+const emptyState = () => ({ v: 1, goals: [], items: [], skip: [], backupAt: 0, backupCount: 0, born: 0 });
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const pos = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? n : undefined; };
@@ -326,6 +406,7 @@ function cleanState(raw) {
   s.skip = (Array.isArray(raw.skip) ? raw.skip : []).filter(x => typeof x === 'string');
   s.backupAt = pos(raw.backupAt, 1e14) || 0;
   s.backupCount = pos(raw.backupCount, 1e7) || 0;
+  s.born = Number.isInteger(raw.born) && raw.born >= 1900 && raw.born <= 2100 ? raw.born : 0;
   return s;
 }
 
@@ -528,6 +609,8 @@ function parseBandCSV(src) {
 
 // mi は「開始時刻（UNIX秒）-出どころ」。CSV とヘルスケアの両方から同じ運動が来ても、開始が2分以内なら同じとみなす
 const startOf = mi => Number(/^\d{9,11}(?=-)/.exec(mi)?.[0]) || 0;
+// 実際に動き始めた時刻。手入力にバンドの値を重ねた記録では、at は入力した時刻のままなので mi を優先する
+const startedAt = item => startOf(item.mi) * 1000 || item.at;
 function knownStarts(state) {
   const list = [...state.items.map(i => i.mi).filter(Boolean), ...state.skip];
   const ids = new Set(list), starts = list.map(startOf).filter(Boolean);
@@ -687,10 +770,585 @@ function mergeBackup(state, raw) {
   };
 }
 
-return { TYPES, typeOf, nameOf, ymd, toDate, addDays, weekStart, daysBetween, emptyState, newId, cleanItem, cleanState, DEFAULT_GOAL, goalFor, setGoal, weekTotals, weekStats, TRACKS, totals, milestones, stepLabel, personalBests, celebrate, fmt, favourites, parseCSV, bandType, parseBandCSV, newBand, mergeBand, parseWhen, parseMinutes, healthType, parseHealth, sayWeek, widgetData, mergeBackup };
+return { TYPES, typeOf, nameOf, ymd, toDate, addDays, weekStart, daysBetween, emptyState, newId, cleanItem, cleanState, DEFAULT_GOAL, goalFor, setGoal, weekTotals, weekStats, TRACKS, totals, milestones, stepLabel, personalBests, celebrate, fmt, favourites, parseCSV, bandType, parseBandCSV, startedAt, newBand, mergeBand, parseWhen, parseMinutes, healthType, parseHealth, sayWeek, widgetData, mergeBackup };
+})();
+const B = (() => {
+// からだのデータ（心拍・睡眠・歩数など）と GPS ルートの計算。画面には依存しない。テストは body.test.mjs。
+
+const emptyBody = () => ({ v: 1, days: {}, tracks: {}, hrs: {} });
+const SLOT = 30; // 心拍は30分ごとの [最低, 最高, 平均, 件数] にまとめて持つ
+const ok = (n, lo, hi) => typeof n === 'number' && Number.isFinite(n) && n >= lo && n <= hi;
+const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const sumOf = a => a.reduce((x, y) => x + y, 0);
+const isDay = s => /^\d{4}-\d\d-\d\d$/.test(s);
+
+const four = (v, lo, hi) => Array.isArray(v) && v.length === 4 && ok(v[0], lo, hi) && ok(v[1], v[0], hi) && ok(v[2], v[0], v[1]) && ok(v[3], 1, 1e6);
+function cleanDay(raw) {
+  const r = obj(raw), d = {};
+  if (ok(r.steps, 1, 2e5)) d.steps = Math.round(r.steps);
+  if (ok(r.kcal, 1, 2e4)) d.kcal = Math.round(r.kcal);
+  if (ok(r.rest, 25, 200)) d.rest = Math.round(r.rest);
+  for (const [k, lo, hi] of [['spo2', 50, 100], ['stress', 1, 100]]) if (four(r[k], lo, hi)) d[k] = r[k];
+  const hr = Object.entries(obj(r.hr)).filter(([k, v]) => ok(Number(k), 0, 1440 / SLOT - 1) && four(v, 25, 250));
+  if (hr.length) d.hr = Object.fromEntries(hr);
+  const s = obj(r.sleep);
+  if (ok(s.min, 10, 1440)) {
+    d.sleep = { min: Math.round(s.min) };
+    for (const k of ['deep', 'light', 'rem', 'awake']) if (ok(s[k], 0, 1440)) d.sleep[k] = Math.round(s[k]);
+    for (const k of ['bed', 'wake']) if (ok(s[k], 1e12, 1e14)) d.sleep[k] = s[k];
+  }
+  return Object.keys(d).length ? d : null;
+}
+const ints = (a, step, max) => Array.isArray(a) && a.length >= step * 2 && a.length <= max && a.length % step === 0 && a.every(Number.isFinite);
+function cleanBody(raw) {
+  const b = emptyBody(), r = obj(raw);
+  for (const [k, v] of Object.entries(obj(r.days))) { const d = isDay(k) && cleanDay(v); if (d) b.days[k] = d; }
+  for (const [k, t] of Object.entries(obj(r.tracks))) if (t && ints(t.p, 5, 2000) && ok(t.km, 0.01, 2000) && Array.isArray(t.sp) && t.sp.every(s => Array.isArray(s) && s.length === 2 && s.every(Number.isFinite))) {
+    b.tracks[k] = { p: t.p, km: t.km, up: ok(t.up, 0, 2e4) ? t.up : 0, mv: ok(t.mv, 1, 1e6) ? t.mv : 0, sp: t.sp, ele: !!t.ele };
+  }
+  for (const [k, a] of Object.entries(obj(r.hrs))) if (ints(a, 2, 600)) b.hrs[k] = a;
+  return b;
+}
+
+/* ---------- まとめる・重ねる ---------- */
+
+// 何度取り込んでも同じ結果になるように、合計は大きい方、測定は件数の多い方を残す
+function mergeDays(a, b) {
+  const out = { ...a };
+  for (const [date, raw] of Object.entries(obj(b))) {
+    const n = isDay(date) && cleanDay(raw);
+    if (!n) continue;
+    const o = out[date] || {}, d = { ...o };
+    for (const k of ['steps', 'kcal']) if (n[k]) d[k] = Math.max(n[k], o[k] || 0);
+    if (n.rest) d.rest = n.rest;
+    for (const k of ['spo2', 'stress']) if (n[k] && n[k][3] >= (o[k]?.[3] || 0)) d[k] = n[k];
+    if (n.hr) { d.hr = { ...o.hr }; for (const [s, v] of Object.entries(n.hr)) if (v[3] >= (d.hr[s]?.[3] || 0)) d.hr[s] = v; }
+    if (n.sleep) { const rich = s => s?.deep !== undefined; if (!o.sleep || rich(n.sleep) > rich(o.sleep) || (rich(n.sleep) === rich(o.sleep) && n.sleep.min >= o.sleep.min)) d.sleep = n.sleep; }
+    out[date] = d;
+  }
+  return out;
+}
+const lastDays = (days, n) => Object.fromEntries(Object.entries(days).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, n));
+
+const band = list => [Math.min(...list), Math.max(...list), Math.round(sumOf(list) / list.length * 10) / 10, list.length];
+const group = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
+
+// 測定値の並び { hr: [[ms, bpm]], spo2: [[ms, %]], … } を1日ごとにまとめる
+function toDays({ hr = [], spo2 = [], stress = [], rest = [], steps = [], kcal = [], sleep = [] }) {
+  const days = {}, day = ms => { const k = L.ymd(new Date(ms)); return (days[k] ||= {}); };
+  for (const list of group(hr, ([t]) => { const d = new Date(t); return `${L.ymd(d)} ${Math.floor((d.getHours() * 60 + d.getMinutes()) / SLOT)}`; }).values()) {
+    const d = new Date(list[0][0]);
+    (day(list[0][0]).hr ||= {})[Math.floor((d.getHours() * 60 + d.getMinutes()) / SLOT)] = band(list.map(x => x[1]));
+  }
+  for (const [k, list] of [['spo2', spo2], ['stress', stress]]) for (const g of group(list, ([t]) => L.ymd(new Date(t))).values()) day(g[0][0])[k] = band(g.map(x => x[1]));
+  for (const [t, v] of rest) day(t).rest = v;
+  for (const [k, list] of [['steps', steps], ['kcal', kcal]]) for (const [t, v] of list) { const d = day(t); d[k] = (d[k] || 0) + v; }
+  for (const s of sleep) { const d = day(s.wake); if (!d.sleep || s.min > d.sleep.min) d.sleep = s; }
+  return Object.fromEntries(Object.entries(days).map(([k, v]) => [k, cleanDay(v)]).filter(([, v]) => v));
+}
+
+// 運動中の心拍を切り出す。開始時刻が分かっている記録（バンド由来・GPS由来）だけが対象
+function workoutHr(items, hr) {
+  const out = {}, all = [...hr].sort((a, b) => a[0] - b[0]);
+  for (const i of items) {
+    if (!i.mi) continue;
+    const from = L.startedAt(i), own = all.filter(([t]) => t >= from - 30000 && t <= from + i.min * 60000 + 30000);
+    if (own.length < 4) continue;
+    const step = Math.ceil(own.length / 240), flat = [];
+    for (let k = 0; k < own.length; k += step) { const g = own.slice(k, k + step); flat.push(Math.max(0, Math.round((g[0][0] - from) / 1000)), Math.round(sumOf(g.map(x => x[1])) / g.length)); }
+    if (flat.length >= 4) out[i.id] = flat;
+  }
+  return out;
+}
+const addHrs = (old, add) => { const out = { ...old }; for (const [k, v] of Object.entries(add)) if (v.length >= (out[k]?.length || 0)) out[k] = v; return out; };
+
+/* ---------- Xiaomi の書き出し hlth_center_fitness_data.csv（Key, Time, Value(JSON)） ---------- */
+
+function parseFitnessCSV(src) {
+  const head = L.parseCSV(src.slice(0, src.indexOf('\n') + 1 || undefined))[0]?.map(h => h.trim().toLowerCase()) || [];
+  const col = Object.fromEntries(['sid', 'key', 'time', 'value'].map(n => [n, head.indexOf(n)]));
+  if (col.key < 0 || col.time < 0 || col.value < 0 || head.includes('category')) return null;
+  const s = { hr: [], spo2: [], stress: [], rest: [], sleep: [] }, sums = { steps: new Map(), kcal: new Map() };
+  let used = 0;
+  for (const r of L.parseCSV(src).slice(1)) {
+    let v; try { v = JSON.parse(r[col.value]); } catch { continue; }
+    if (!v || typeof v !== 'object') continue;
+    const sec = Number(v.time) || Number(r[col.time]), key = r[col.key];
+    if (!(sec > 1e9 && sec < 1e10)) continue;
+    const ms = sec * 1000, add = (list, n, lo, hi) => { if (ok(Number(n), lo, hi)) { list.push([ms, Number(n)]); used++; } };
+    if (key === 'heart_rate' || key === 'single_heart_rate') add(s.hr, v.bpm, 25, 250);
+    else if (key === 'resting_heart_rate') add(s.rest, v.bpm, 25, 200);
+    else if (key === 'spo2' || key === 'single_spo2') add(s.spo2, v.spo2, 50, 100);
+    else if (key === 'stress' || key === 'single_stress') add(s.stress, v.stress, 1, 100);
+    else if (key === 'steps' || key === 'calories') {
+      // 端末（Sid）ごとに足し、いちばん多い端末の値を使う。スマホとバンドの二重計上を避けるため
+      const k = key === 'steps' ? 'steps' : 'kcal', n = Number(v[key]);
+      if (!ok(n, 0, 1e5)) continue;
+      const id = `${L.ymd(new Date(ms))} ${col.sid < 0 ? '' : r[col.sid]}`;
+      sums[k].set(id, (sums[k].get(id) || 0) + n); used++;
+    } else if (/(^|_)sleep$/.test(key)) {
+      const bed = Number(v.bedtime) * 1000, wake = Number(v.wake_up_time) * 1000, span = (wake - bed) / 60000;
+      if (!(span >= 10 && span <= 1440)) continue;
+      const st = { deep: Number(v.sleep_deep_duration), light: Number(v.sleep_light_duration), rem: Number(v.sleep_rem_duration), awake: Number(v.sleep_awake_duration) };
+      const all = sumOf(Object.values(st).filter(x => x > 0)), unit = all > span * 2 ? 60 : 1; // 秒で入っている場合に備える
+      const staged = st.deep > 0 || st.light > 0;
+      if (staged) for (const k in st) st[k] = st[k] > 0 ? st[k] / unit : 0;
+      s.sleep.push({ bed, wake, min: staged ? st.deep + st.light + st.rem : span - (st.awake > 0 ? st.awake / unit : 0), ...(staged ? st : {}) }); used++;
+    }
+  }
+  const days = toDays(s);
+  for (const [k, m] of Object.entries(sums)) for (const [id, n] of m) { const date = id.slice(0, 10), d = (days[date] ||= {}); d[k] = Math.max(d[k] || 0, Math.round(n)); }
+  return { days, hr: s.hr, used };
+}
+
+/* ---------- ショートカットから届くヘルスケアの値 ---------- */
+
+// 「歩数の日時=」の後ろに日時が、「歩数の値=」の後ろに値が、1行に1つずつ同じ順番で並ぶ
+const MARK = /^[ \t]*(歩数|消費|心拍|睡眠|安静時心拍|血中酸素)の(日時|開始|終了|値)[ \t]*[=＝]/m;
+const cut = text => { const m = MARK.exec(text); return m ? m.index : text.length; };
+const beforeSamples = text => text.slice(0, cut(text));
+const stage = s => (/deep|深/i.test(s) ? 'deep' : /rem|レム/i.test(s) ? 'rem' : /awake|覚醒|目覚/i.test(s) ? 'awake' : /bed|ベッド|就寝/i.test(s) ? 'bed' : /core|light|コア|浅/i.test(s) ? 'light' : 'asleep');
+const union = list => { let n = 0, end = -Infinity; for (const [a, b] of [...list].sort((x, y) => x[0] - y[0])) { if (b > end) { n += b - Math.max(a, end); end = b; } } return n / 60000; };
+
+function parseSamples(text) {
+  const parts = text.slice(cut(text)).split(new RegExp(MARK.source, 'm')), got = {}, bad = [];
+  for (let i = 1; i < parts.length; i += 3) (got[parts[i]] ||= {})[parts[i + 1] === '開始' ? '日時' : parts[i + 1]] = parts[i + 2].split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const s = { hr: [], rest: [], spo2: [], steps: [], kcal: [], sleep: [] };
+  const num = v => Number(/-?\d[\d,]*(\.\d+)?/.exec(v.normalize('NFKC'))?.[0].replace(/,/g, ''));
+  let used = 0;
+  for (const [name, g] of Object.entries(got)) {
+    const at = g.日時 || [], v = g.値 || [], end = g.終了 || [];
+    if (!at.length && !v.length) continue;
+    if (at.length !== v.length || (name === '睡眠' && end.length !== at.length)) { bad.push(name); continue; }
+    const t = at.map(L.parseWhen);
+    if (name !== '睡眠') {
+      const list = s[{ 歩数: 'steps', 消費: 'kcal', 心拍: 'hr', 安静時心拍: 'rest', 血中酸素: 'spo2' }[name]];
+      t.forEach((ms, i) => {
+        let n = num(v[i]); if (name === '血中酸素' && n <= 1) n *= 100; if (name === '消費' && /kj/i.test(v[i])) n /= 4.184;
+        if (ms > 1e12 && n > 0) { list.push([ms, n]); used++; }
+      });
+      if (!list.length) bad.push(name);
+      continue;
+    }
+    const segs = t.map((a, i) => ({ a, b: L.parseWhen(end[i]), k: stage(v[i]) })).filter(x => x.a > 1e12 && x.b > x.a && x.b - x.a < 864e5).sort((x, y) => x.a - y.a);
+    const nights = [];
+    for (const x of segs) { const n = nights.at(-1); if (n && x.a - n.end < 2 * 36e5) { n.list.push(x); n.end = Math.max(n.end, x.b); } else nights.push({ list: [x], end: x.b }); }
+    for (const n of nights) {
+      const of = (...ks) => union(n.list.filter(x => ks.includes(x.k)).map(x => [x.a, x.b]));
+      const min = of('deep', 'rem', 'light', 'asleep') || of('bed'), staged = of('deep') + of('rem') > 0;
+      if (min >= 10) { s.sleep.push({ bed: n.list[0].a, wake: n.end, min, ...(staged ? { deep: of('deep'), light: of('light', 'asleep'), rem: of('rem'), awake: of('awake') } : {}) }); used++; }
+    }
+    if (!nights.length) bad.push(name);
+  }
+  return { days: toDays(s), hr: s.hr, used, bad };
+}
+
+/* ---------- GPS（GPX / TCX） ---------- */
+
+const R = 6371000, rad = x => x * Math.PI / 180;
+const meters = (a, b) => {
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+const tag = (s, name) => new RegExp(`<(?:[\\w.-]+:)?${name}(?:\\s[^>]*)?>\\s*([^<]+?)\\s*<`, 'i').exec(s)?.[1];
+
+function parseTrack(src) {
+  let pts;
+  if (/<gpx[\s>]/i.test(src)) pts = [...src.matchAll(/<trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/trkpt>)/gi)].map(([, attr, inner = '']) => ({
+    lat: Number(/lat=["']([^"']+)/.exec(attr)?.[1]), lon: Number(/lon=["']([^"']+)/.exec(attr)?.[1]), ele: Number(tag(inner, 'ele') ?? NaN), t: Date.parse(tag(inner, 'time')), hr: Number(tag(inner, 'hr')) || 0 }));
+  else if (/<TrainingCenterDatabase/i.test(src)) pts = [...src.matchAll(/<Trackpoint\b[^>]*>([\s\S]*?)<\/Trackpoint>/gi)].map(([, s]) => ({
+    lat: Number(tag(s, 'LatitudeDegrees')), lon: Number(tag(s, 'LongitudeDegrees')), ele: Number(tag(s, 'AltitudeMeters') ?? NaN), t: Date.parse(tag(s, 'Time')), hr: Number(/<HeartRateBpm[^>]*>\s*<Value>\s*(\d+)/i.exec(s)?.[1]) || 0 }));
+  else return null;
+  const clean = [];
+  for (const p of pts) {
+    if (!ok(p.lat, -85, 85) || !ok(p.lon, -180, 180) || (!p.lat && !p.lon) || !(p.t > 1e12)) continue;
+    const q = clean.at(-1);
+    if (q && (p.t <= q.t || meters(q, p) / ((p.t - q.t) / 1000) > 30)) continue; // 時刻の逆戻りと、ありえない瞬間移動を除く
+    clean.push(p);
+  }
+  if (clean.length < 2) return { points: [] };
+  const word = `${tag(src, 'type') || ''} ${/<Activity\s+Sport="([^"]+)/i.exec(src)?.[1] || ''} ${tag(src.slice(src.search(/<trk>/i)), 'name') || ''}`;
+  return { points: clean, start: clean[0].t, end: clean.at(-1).t, word };
+}
+
+function makeTrack(points, max = 300) {
+  const ele = points.filter(p => Number.isFinite(p.ele)).length > points.length / 2;
+  const cum = [0]; let mv = 0;
+  for (let i = 1; i < points.length; i++) {
+    const m = meters(points[i - 1], points[i]), s = (points[i].t - points[i - 1].t) / 1000;
+    cum.push(cum[i - 1] + m); if (m / s >= .5 && s <= 120) mv += s;
+  }
+  const total = cum.at(-1), sp = [];
+  // 1km ごとの [区間の長さ m, 秒]。境目の時刻は前後の点から割り出す
+  let mark = 1000, from = points[0].t;
+  for (let i = 1; i < points.length; i++) while (cum[i] >= mark) {
+    const f = (mark - cum[i - 1]) / (cum[i] - cum[i - 1]), t = points[i - 1].t + f * (points[i].t - points[i - 1].t);
+    sp.push([1000, Math.round((t - from) / 1000)]); from = t; mark += 1000;
+  }
+  const rest = total - (mark - 1000);
+  if (rest >= 100) sp.push([Math.round(rest), Math.round((points.at(-1).t - from) / 1000)]);
+  let up = 0;
+  if (ele) { let low = null; for (const p of points) if (Number.isFinite(p.ele)) { if (low === null || p.ele < low) low = p.ele; else if (p.ele - low >= 3) { up += p.ele - low; low = p.ele; } } }
+  // 保存用に間引く（距離で等間隔）。差分の整数にして小さくする
+  const keep = [0], gap = total / (max - 1);
+  for (let i = 1; i < points.length - 1; i++) if (cum[i] - cum[keep.at(-1)] >= gap) keep.push(i);
+  keep.push(points.length - 1);
+  const p = []; let a = [0, 0, 0, 0];
+  for (const i of keep) { const x = points[i], b = [Math.round((x.t - points[0].t) / 1000), Math.round(x.lat * 1e5), Math.round(x.lon * 1e5), Number.isFinite(x.ele) ? Math.round(x.ele) : a[3]]; p.push(...b.map((v, k) => v - a[k]), x.hr || 0); a = b; }
+  return { p, km: Math.round(total / 10) / 100, up: Math.round(up), mv: Math.round(mv), sp, ele };
+}
+function trackPoints(t) {
+  const out = []; let a = [0, 0, 0, 0], m = 0;
+  for (let i = 0; i < t.p.length; i += 5) {
+    a = a.map((v, k) => v + t.p[i + k]);
+    const q = { s: a[0], lat: a[1] / 1e5, lon: a[2] / 1e5, ele: a[3], hr: t.p[i + 4] };
+    if (out.length) m += meters(out.at(-1), q);
+    out.push({ ...q, m });
+  }
+  return out;
+}
+// 前後をならした速さ（m/秒）
+function speeds(pts) {
+  return pts.map((_, i) => { const a = pts[Math.max(0, i - 4)], b = pts[Math.min(pts.length - 1, i + 4)]; return b.s > a.s ? (b.m - a.m) / (b.s - a.s) : 0; });
+}
+function guessType(word, kmh) {
+  const t = L.healthType(word || '');
+  if (t !== 'other') return t;
+  return kmh < 7.2 ? 'walk' : kmh < 18 ? 'run' : 'bike';
+}
+
+// ルートを記録に結びつける。target があればその記録に、なければ時刻の合う記録に、それもなければ新しい記録を作る
+function attachTrack(state, body, src, target) {
+  const g = parseTrack(src);
+  if (!g) return null;
+  if (g.points.length < 10) return { error: 'time' };
+  const track = makeTrack(g.points), min = (g.end - g.start) / 60000, date = L.ymd(new Date(g.start));
+  if (!(track.km >= .05) || !(min >= 1) || min > 1440) return { error: 'short' };
+  const near = i => i.mi && Math.abs(L.startedAt(i) - g.start) <= 10 * 60000;
+  const loose = i => !i.mi && i.date === date && L.typeOf(i.type).dist && Math.abs(i.min - min) <= Math.max(5, min * .25);
+  const free = state.items.filter(i => L.typeOf(i.type).dist || i.type === 'other');
+  const hit = (target && state.items.find(i => i.id === target)) || free.filter(near).sort((a, b) => Math.abs(L.startedAt(a) - g.start) - Math.abs(L.startedAt(b) - g.start))[0] || free.find(loose);
+  const own = g.points.filter(p => p.hr >= 25 && p.hr <= 250).map(p => [p.t, p.hr]);
+  const avg = own.length ? sumOf(own.map(x => x[1])) / own.length : undefined;
+  const extra = { km: hit?.km || track.km, hr: hit?.hr || avg, at: g.start, mi: hit?.mi || `${Math.floor(g.start / 1000)}-gps` };
+  if (hit?.mi) extra.at = hit.at;
+  const item = L.cleanItem(hit ? { ...hit, ...extra } : { date, type: guessType(g.word, track.km / (min / 60)), min, ...extra });
+  const items = hit ? state.items.map(i => (i.id === hit.id ? item : i)) : [...state.items, item];
+  return { state: { ...state, items }, body: { ...body, tracks: { ...body.tracks, [item.id]: track }, hrs: addHrs(body.hrs, workoutHr([item], own)) }, item, added: !hit };
+}
+
+/* ---------- 見せるための計算 ---------- */
+
+const dayHr = d => { const v = Object.values(d?.hr || {}); return v.length ? { lo: Math.min(...v.map(x => x[0])), hi: Math.max(...v.map(x => x[1])), avg: Math.round(sumOf(v.map(x => x[2] * x[3])) / sumOf(v.map(x => x[3]))) } : null; };
+// 安静時心拍が届いていない日は、30分平均がいちばん低い値で代用する（12枠＝6時間ぶん以上ある日だけ）
+const restOf = d => { if (d?.rest) return d.rest; const v = Object.values(d?.hr || {}).filter(x => x[3] >= 2); return v.length >= 12 ? Math.round(Math.min(...v.map(x => x[2]))) : null; };
+const valueOf = (d, k) => (!d ? null : k === 'hr' ? dayHr(d)?.avg ?? null : k === 'rest' ? restOf(d) : k === 'sleep' ? d.sleep?.min ?? null : k === 'spo2' || k === 'stress' ? (d[k] ? Math.round(d[k][2]) : null) : d[k] ?? null);
+
+// いつもの範囲：その日より前の28日のうち、真ん中の8割。7日ぶん揃うまでは出さない
+function usual(days, k, date) {
+  const v = [];
+  for (let i = 1; i <= 28; i++) { const x = valueOf(days[L.addDays(date, -i)], k); if (x !== null) v.push(x); }
+  if (v.length < 7) return null;
+  v.sort((a, b) => a - b);
+  const q = f => { const p = f * (v.length - 1), i = Math.floor(p); return v[i] + (v[Math.min(i + 1, v.length - 1)] - v[i]) * (p - i); };
+  return { lo: Math.round(q(.1)), hi: Math.round(q(.9)), mid: Math.round(q(.5)) };
+}
+const latest = (days, k, today, back = 7) => { for (let i = 0; i <= back; i++) { const date = L.addDays(today, -i), v = valueOf(days[date], k); if (v !== null) return { date, v, ago: i }; } return null; };
+
+// 心拍ゾーン：最大心拍（220−年齢）の割合で5つに分け、それぞれの秒数を数える
+const ZONES = [['軽い', .5], ['脂肪燃焼', .6], ['有酸素', .7], ['きつい', .8], ['限界', .9]];
+function zones(flat, max, seconds) {
+  const out = [0, 0, 0, 0, 0];
+  for (let i = 0; i < flat.length; i += 2) {
+    const end = i + 2 < flat.length ? flat[i + 2] : Math.max(flat[i], seconds);
+    let z = 0; ZONES.forEach(([, f], k) => { if (flat[i + 1] >= max * f) z = k; });
+    out[z] += Math.min(300, end - flat[i]);
+  }
+  return out;
+}
+
+return { emptyBody, cleanBody, mergeDays, lastDays, toDays, workoutHr, addHrs, parseFitnessCSV, beforeSamples, parseSamples, meters, parseTrack, makeTrack, trackPoints, speeds, guessType, attachTrack, dayHr, restOf, valueOf, usual, latest, ZONES, zones };
+})();
+const U = (() => {
+// 「からだ」と、運動の詳細（ルート・心拍・ラップ）の見た目。HTML の文字列を返すだけで、保存や操作は app.js が持つ。
+
+const DOW = '日月火水木金土';
+const md = s => { const d = L.toDate(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const mdw = s => `${md(s)}（${DOW[L.toDate(s).getDay()]}）`;
+const hm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const two = n => String(n).padStart(2, '0');
+const clock = s => (s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s % 3600 / 60))}:${two(Math.floor(s % 60))}` : `${Math.floor(s / 60)}:${two(Math.floor(s % 60))}`);
+const f1 = n => Math.round(n * 10) / 10;
+
+/* ---------- 印 ---------- */
+
+const PATHS = {
+  hr: 'M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11Z',
+  rest: 'M3 12h4l2.5-6 4 12 2.5-6h5',
+  sleep: 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z',
+  steps: 'M8 3.5c2 0 3 2 3 4.5S10 12 10 13.5H6C6 12 5 10 5 8s1-4.5 3-4.5ZM6 16h4v1a2 2 0 0 1-4 0ZM16 7c2 0 3 2 3 4.5S18 15 18 16.5h-4c0-1.5-1-3-1-5S14 7 16 7Z',
+  kcal: 'M12 21a6.5 6.5 0 0 0 6.5-6.5C18.5 10 14 8 13 3c-3 2-4 5-3.5 7.5C8 10 7.5 9 7.5 8 6 10 5.5 12 5.5 14.5A6.5 6.5 0 0 0 12 21Z',
+  spo2: 'M12 3.5s6.5 7 6.5 11a6.5 6.5 0 0 1-13 0c0-4 6.5-11 6.5-11Z',
+  stress: 'M3 9c3-4 6 4 9 0s6 4 9 0M3 15c3-4 6 4 9 0s6 4 9 0',
+  home: 'M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4Z',
+  log: 'M4 6h16v14H4ZM4 10.5h16M8 3.5V7M16 3.5V7',
+  grow: 'M4 20h16M7 20v-6M12 20V9M17 20V4',
+  set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM9 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z',
+  back: 'M15 5l-7 7 7 7',
+};
+const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
+
+/* ---------- 指標 ---------- */
+
+const hours = m => `${Math.floor(m / 60)}<small>時間</small>${two(Math.round(m % 60))}<small>分</small>`;
+const hoursText = m => `${Math.floor(m / 60)}時間${Math.round(m % 60)}分`;
+const METRICS = {
+  hr: { name: '心拍数', unit: 'bpm', tone: 'hr', kind: 'range' },
+  sleep: { name: '睡眠', unit: '', tone: 'sleep', kind: 'stack' },
+  steps: { name: '歩数', unit: '歩', tone: 'steps', kind: 'bar' },
+  kcal: { name: 'カロリー', unit: 'kcal', tone: 'kcal', kind: 'bar' },
+  rest: { name: '安静時心拍', unit: 'bpm', tone: 'hr', kind: 'dot' },
+  spo2: { name: '血中酸素', unit: '%', tone: 'spo2', kind: 'range' },
+  stress: { name: 'ストレス', unit: '', tone: 'stress', kind: 'range' },
+};
+const show = (k, v) => (k === 'sleep' ? hours(v) : `${L.fmt(v, 0)}${METRICS[k].unit ? `<small>${METRICS[k].unit}</small>` : ''}`);
+const say = (k, v) => (k === 'sleep' ? hoursText(v) : `${L.fmt(v, 0)}${METRICS[k].unit === '歩' ? '歩' : METRICS[k].unit && ` ${METRICS[k].unit}`}`);
+const rangeText = (k, u) => (k === 'sleep' ? `${f1(u.lo / 60)}〜${f1(u.hi / 60)}時間` : `${L.fmt(u.lo, 0)}〜${L.fmt(u.hi, 0)}`);
+const when = l => (l.ago === 0 ? '今日' : l.ago === 1 ? '昨日' : md(l.date));
+// 歩数と消費は1日の途中だと必ず少ないので、今日の分は比べない
+const comparable = (k, l) => !(['steps', 'kcal'].includes(k) && l.ago === 0);
+const against = (v, u) => (v < u.lo ? 'いつもより少なめ' : v > u.hi ? 'いつもより多め' : 'いつもどおり');
+const wordFor = (k, v, u) => ({ hr: 1, rest: 1, stress: 1, spo2: 1 }[k] ? against(v, u).replace('少なめ', '低め').replace('多め', '高め') : k === 'sleep' ? against(v, u).replace('少なめ', '短め').replace('多め', '長め') : against(v, u));
+
+/* ---------- グラフ ---------- */
+
+const W = 340;
+const niceStep = span => { const p = 10 ** Math.floor(Math.log10(span / 3)); return [1, 2, 2.5, 5, 10].map(x => x * p).find(s => span / s <= 5); };
+const STAGES = [['deep', '深い'], ['light', '浅い'], ['rem', 'レム'], ['awake', '目覚め']];
+
+// cols: [{ label, lo, hi, mid, parts }] 値のない列は null
+function plot(cols, { kind, tone, pick, band, ticks, zero, unitOf = x => x, h = 190 }) {
+  const have = cols.filter(c => c && c.hi !== undefined);
+  let lo = zero ? 0 : Math.min(...have.map(c => c.lo), band ? band.lo : Infinity), hi = Math.max(...have.map(c => c.hi), band ? band.hi : -Infinity);
+  if (!zero) { const pad = Math.max(2, (hi - lo) * .12); lo -= pad; hi += pad; }
+  const step = unitOf === hoursAxis ? Math.max(60, Math.ceil((hi - lo) / 240) * 60) : niceStep(hi - lo || 1);
+  if (zero) hi = Math.max(step, Math.ceil(hi / step) * step);
+  if (tone === 'spo2') hi = Math.min(hi, 100);
+  const right = 34, w = W - right, top = 8, bottom = 22, ph = h - top - bottom;
+  const y = v => f1(top + ph * (1 - (v - lo) / (hi - lo))), cw = w / cols.length, x = i => f1(cw * (i + .5)), bw = Math.max(2, Math.min(22, cw * .62));
+  let s = '';
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-6; v += step) s += `<line class="grid" x1="0" x2="${w}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${W}" y="${y(v) + 4}" text-anchor="end">${L.fmt(unitOf(v), 1)}</text>`;
+  if (band) s += `<rect class="usual" x="0" y="${y(band.hi)}" width="${w}" height="${Math.max(3, y(band.lo) - y(band.hi))}" rx="4"/>`;
+  if (cols[pick]) s += `<line class="cursor" x1="${x(pick)}" x2="${x(pick)}" y1="${top}" y2="${top + ph}"/>`;
+  if (kind === 'dot') { const pts = cols.map((c, i) => c && c.hi !== undefined && [x(i), y(c.mid)]).filter(Boolean); s += `<polyline class="line" points="${pts.map(p => p.join()).join(' ')}"/>`; }
+  cols.forEach((c, i) => {
+    if (!c || c.hi === undefined) return;
+    const cls = pick === undefined || pick === i ? 'on' : 'off';
+    if (kind === 'dot') s += `<circle class="${cls}" cx="${x(i)}" cy="${y(c.mid)}" r="${cols.length > 31 ? 2.5 : 4}"/>`;
+    else if (kind === 'range') { const t = y(c.hi), b = Math.max(y(c.lo), t + Math.min(bw, 5)); s += `<rect class="${cls}" x="${f1(x(i) - bw / 2)}" y="${t}" width="${f1(bw)}" height="${f1(b - t)}" rx="${f1(Math.min(bw / 2, 6))}"/>`; }
+    else if (kind === 'stack' && c.parts) {
+      let v = 0; for (const [k] of STAGES) { const n = c.parts[k] || 0; if (n) { s += `<rect class="${cls} st-${k}" x="${f1(x(i) - bw / 2)}" y="${y(v + n)}" width="${f1(bw)}" height="${f1(Math.max(1, y(v) - y(v + n) - 1))}" rx="1.5"/>`; v += n; } }
+    } else { const t = y(c.hi), r = Math.min(4, bw / 2), l = x(i) - bw / 2, b = y(lo); if (b - t > .5) s += `<path class="${cls}" d="M${f1(l)} ${b}V${f1(Math.min(b, t + r))}Q${f1(l)} ${t} ${f1(l + r)} ${t}H${f1(l + bw - r)}Q${f1(l + bw)} ${t} ${f1(l + bw)} ${f1(Math.min(b, t + r))}V${b}Z"/>`; }
+  });
+  for (const [i, t] of ticks) s += `<text class="tick" x="${Math.max(15, Math.min(w - 12, x(i)))}" y="${h - 4}" text-anchor="middle">${t}</text>`;
+  return `<svg class="plot t-${tone}" viewBox="0 0 ${W} ${h}" aria-hidden="true" data-w="${w / W}">${s}</svg>`;
+}
+const hoursAxis = v => v / 60;
+
+// カードの中の小さな7日グラフ
+function spark(days, k, end) {
+  const v = Array.from({ length: 7 }, (_, i) => B.valueOf(days[L.addDays(end, i - 6)], k)), have = v.filter(x => x !== null);
+  const zero = ['steps', 'kcal', 'sleep'].includes(k), hi = Math.max(...have), lo = zero ? 0 : Math.min(...have) - Math.max(2, (hi - Math.min(...have)) * .3);
+  const y = x => f1(34 - 30 * (x - lo) / (hi - lo || 1));
+  const body = zero ? v.map((x, i) => (x === null ? `<rect class="none" x="${i * 14}" y="32" width="8" height="2" rx="1"/>` : `<rect class="${i === 6 ? 'on' : 'off'}" x="${i * 14}" y="${y(x)}" width="8" height="${f1(Math.max(2, 34 - y(x)))}" rx="2.5"/>`)).join('')
+    : `<polyline class="line" points="${v.map((x, i) => x !== null && `${i * 14 + 4},${y(x)}`).filter(Boolean).join(' ')}"/>${v.map((x, i) => (x === null ? '' : `<circle class="${i === 6 ? 'on' : 'off'}" cx="${i * 14 + 4}" cy="${y(x)}" r="${i === 6 ? 4 : 2.5}"/>`)).join('')}`;
+  return `<svg class="spark t-${METRICS[k].tone}" viewBox="-2 0 96 38" aria-hidden="true">${body}</svg>`;
+}
+
+const stageBar = s => {
+  const parts = STAGES.map(([k, n]) => [k, n, s[k] || 0]).filter(p => p[2]);
+  return `<div class="stages" aria-hidden="true">${parts.map(([k, , v]) => `<i class="st-${k}" style="flex:${v}"></i>`).join('')}</div><ul class="stagekeys">${parts.map(([k, n, v]) => `<li><i class="st-${k}"></i>${n}<b>${v >= 60 ? `${Math.floor(v / 60)}時間${v % 60 ? `${v % 60}分` : ''}` : `${v}分`}</b></li>`).join('')}</ul>`;
+};
+
+/* ---------- からだ（一覧） ---------- */
+
+const dayCols = d => Array.from({ length: 48 }, (_, i) => { const v = d?.hr?.[i]; return v ? { lo: v[0], hi: v[1], mid: v[2], label: `${Math.floor(i / 2)}:${i % 2 ? '30' : '00'}` } : { label: `${Math.floor(i / 2)}:${i % 2 ? '30' : '00'}` }; });
+const DAYTICKS = [[0, '0時'], [12, '6時'], [24, '12時'], [36, '18時']];
+
+// 今日いちばん伝えたいこと1つ。いつもの範囲から外れたものを優先する
+function focus(days, today) {
+  const seen = ['sleep', 'rest', 'steps', 'spo2'].map(k => { const l = B.latest(days, k, today, 1); return l && { k, l, u: B.usual(days, k, l.date) }; }).filter(x => x && comparable(x.k, x.l));
+  const night = l => (l.ago ? '昨日の' : '昨夜の'), lead = ({ k, l }) => (k === 'sleep' ? `${night(l)}睡眠は${hoursText(l.v)}。` : `${when(l)}の${METRICS[k].name}は${say(k, l.v)}。`);
+  const off = seen.filter(x => x.u && (x.l.v < x.u.lo || x.l.v > x.u.hi));
+  if (off.length) { const x = off[0]; return [`${lead(x)}`, `${wordFor(x.k, x.l.v, x.u)}です（いつもは${rangeText(x.k, x.u)}${x.k === 'sleep' ? '' : METRICS[x.k].unit}）。`]; }
+  if (seen.some(x => x.u)) return [lead(seen.find(x => x.u)), 'どの数字も、いつもの範囲に収まっています。'];
+  if (seen.length) return [lead(seen[0]), '7日分たまると、「いつもの範囲」と比べられます。'];
+  return null;
+}
+
+function vitals(body, today, guide) {
+  const days = body.days, has = Object.keys(METRICS).map(k => [k, B.latest(days, k, today, 60)]).filter(([, l]) => l);
+  if (!has.length) return `<section><h2>心拍や睡眠を、ここで見られます</h2>
+    <ul class="can">${['hr', 'sleep', 'steps', 'kcal', 'spo2', 'stress'].map(k => `<li class="t-${METRICS[k].tone}">${icon(k)}${METRICS[k].name}</li>`).join('')}</ul>${guide}</section>`;
+  const f = focus(days, today), map = Object.fromEntries(has);
+  const wide = [];
+  if (map.hr) {
+    const l = map.hr, h = B.dayHr(days[l.date]);
+    wide.push(`<button class="card wide t-hr" data-vital="hr"><span class="cap">${icon('hr')}心拍数<em>${when(l)}</em></span><span class="big">${h.lo}–${h.hi}<small>bpm</small></span>${plot(dayCols(days[l.date]), { kind: 'range', tone: 'hr', ticks: DAYTICKS, h: 120 })}</button>`);
+  }
+  if (map.sleep) {
+    const l = map.sleep, s = days[l.date].sleep, u = B.usual(days, 'sleep', l.date);
+    wide.push(`<button class="card wide t-sleep" data-vital="sleep"><span class="cap">${icon('sleep')}睡眠<em>${l.ago ? when(l) : '昨夜'}</em></span><span class="split"><span class="big">${hours(s.min)}</span>${s.bed && s.wake ? `<span class="aside">${hm(s.bed)} – ${hm(s.wake)}</span>` : ''}</span>${s.deep !== undefined ? stageBar(s) : spark(days, 'sleep', l.date)}${u ? `<span class="cmp">${wordFor('sleep', s.min, u)}</span>` : ''}</button>`);
+  }
+  const small = ['steps', 'kcal', 'rest', 'spo2', 'stress'].filter(k => map[k]).map(k => {
+    const l = map[k], u = comparable(k, l) && B.usual(days, k, l.date);
+    return `<button class="card t-${METRICS[k].tone}" data-vital="${k}"><span class="cap">${icon(k)}${METRICS[k].name}</span><span class="big">${show(k, l.v)}</span>${spark(days, k, l.date)}<span class="cmp">${u ? wordFor(k, l.v, u) : when(l)}${u && l.ago ? `<em>${when(l)}</em>` : ''}</span></button>`;
+  });
+  return `${f ? `<section class="focus"><p><strong>${f[0]}</strong>${f[1]}</p></section>` : ''}<section class="cards">${wide.join('')}${small.join('')}</section>
+    <section><details><summary>データの入れ方</summary>${guide}</details><p class="note">バンドの数値は目安です。気になる症状があるときは、数字にかかわらず医療機関に相談してください。</p></section>`;
+}
+
+/* ---------- 指標の詳細 ---------- */
+
+const SPANS = { day: '日', week: '週', month: '月', quarter: '3か月' };
+function series(body, k, span, today) {
+  const days = body.days;
+  if (span === 'day') { const l = B.latest(days, 'hr', today, 60); return { date: l?.date, cols: dayCols(days[l?.date]), ticks: DAYTICKS }; }
+  const col = (label, list) => {
+    const v = list.map(d => B.valueOf(days[d], k)).filter(x => x !== null);
+    if (!v.length) return { label };
+    const avg = v.reduce((a, b) => a + b, 0) / v.length, kind = METRICS[k].kind;
+    if (kind === 'range') { const r = list.map(d => (k === 'hr' ? B.dayHr(days[d]) : days[d]?.[k] && { lo: days[d][k][0], hi: days[d][k][1] })).filter(Boolean); return { label, lo: Math.min(...r.map(x => x.lo)), hi: Math.max(...r.map(x => x.hi)), mid: avg }; }
+    const c = { label, lo: avg, hi: avg, mid: avg };
+    if (k === 'sleep') { const s = list.map(d => days[d]?.sleep).filter(x => x?.deep !== undefined); if (s.length === v.length) { c.parts = Object.fromEntries(STAGES.map(([p]) => [p, Math.round(s.reduce((a, x) => a + (x[p] || 0), 0) / s.length)])); c.hi = Object.values(c.parts).reduce((a, b) => a + b, 0); } }
+    return c;
+  };
+  if (span === 'quarter') {
+    const cur = L.weekStart(today), cols = Array.from({ length: 13 }, (_, i) => { const w = L.addDays(cur, (i - 12) * 7); return { ...col(`${md(w)}からの週の平均`, Array.from({ length: 7 }, (_, j) => L.addDays(w, j))), w }; });
+    return { cols, ticks: [0, 4, 8, 12].map(i => [i, md(cols[i].w)]) };
+  }
+  const n = span === 'week' ? 7 : 30, cols = Array.from({ length: n }, (_, i) => { const d = L.addDays(today, i - n + 1); return { ...col(mdw(d), [d]), d }; });
+  return { cols, ticks: n === 7 ? cols.map((c, i) => [i, i === 6 ? '今日' : DOW[L.toDate(c.d).getDay()]]) : [0, 7, 14, 21, 29].map(i => [i, md(cols[i].d)]) };
+}
+const lastWith = cols => { for (let i = cols.length - 1; i >= 0; i--) if (cols[i].hi !== undefined) return i; return cols.length - 1; };
+
+function reading(k, c, span) {
+  if (!c || c.hi === undefined) return `<span class="big">–</span><span class="sub2">${c?.label || ''}　記録なし</span>`;
+  const main = METRICS[k].kind === 'range' ? `${L.fmt(c.lo, 0)}–${L.fmt(c.hi, 0)}${METRICS[k].unit ? `<small>${METRICS[k].unit}</small>` : ''}` : show(k, c.mid);
+  return `<span class="big">${main}</span><span class="sub2">${span === 'day' ? `${c.label} からの30分` : c.label}${METRICS[k].kind === 'range' ? `・平均 ${L.fmt(c.mid, 0)}` : ''}</span>`;
+}
+function vitalPlot(body, k, span, pick, today) {
+  const { cols, ticks } = series(body, k, span, today), m = METRICS[k], u = span === 'day' ? null : B.usual(body.days, k, today);
+  return plot(cols, { kind: k === 'sleep' && !cols.some(c => c.parts) ? 'bar' : m.kind, tone: m.tone, pick, ticks, zero: ['bar', 'stack'].includes(m.kind), band: k === 'hr' ? null : u, unitOf: k === 'sleep' ? hoursAxis : undefined, h: 230 });
+}
+const ABOUT = {
+  hr: '棒の上下が、その時間帯の最高と最低です。',
+  rest: '落ち着いているときの心拍です。値が届いていない日は、30分平均がいちばん低かった値を使っています。',
+  sleep: '起きた日の記録として数えます。',
+  steps: '', kcal: '運動や動作で使ったエネルギーです。何もしなくても使う分は含まないことがあります。',
+  spo2: '手首での測定は、着け方や動きで低く出ることがあります。', stress: '心拍のゆらぎからバンドが推定した、1〜100の値です。',
+};
+function vital(body, k, span, pick, today) {
+  const m = METRICS[k], { cols, date } = series(body, k, span, today), u = B.usual(body.days, k, today);
+  const vals = cols.filter(c => c.hi !== undefined), spans = Object.keys(SPANS).filter(s => s !== 'day' || k === 'hr');
+  const avg = vals.length && vals.reduce((a, c) => a + c.mid, 0) / vals.length;
+  const facts = [vals.length && [span === 'day' ? 'この日の平均' : '期間の平均', say(k, avg)], m.kind === 'range' ? vals.length && ['最高', say(k, Math.max(...vals.map(c => c.hi)))] : vals.length && ['最高', say(k, Math.max(...vals.map(c => c.mid)))], vals.length && ['最低', say(k, Math.min(...vals.map(c => (m.kind === 'range' ? c.lo : c.mid))))], u && [`いつもの範囲${k === 'hr' ? '（平均）' : ''}`, rangeText(k, u) + (k === 'sleep' ? '' : ` ${m.unit}`)]].filter(Boolean);
+  return `<section class="t-${m.tone}"><div class="seg fill" role="group" aria-label="期間">${spans.map(s => `<button data-span="${s}" aria-pressed="${s === span}">${SPANS[s]}</button>`).join('')}</div>
+    <div id="reading" aria-live="polite">${reading(k, cols[pick], span)}</div>
+    <div id="scrub" role="slider" tabindex="0" aria-label="${m.name}のグラフ" aria-valuemin="0" aria-valuemax="${cols.length - 1}" aria-valuenow="${pick}" aria-valuetext="${cols[pick]?.label || ''}">${vitalPlot(body, k, span, pick, today)}</div>
+    ${date && date !== today ? `<p class="note">${mdw(date)}の記録です。</p>` : ''}
+    ${u && span !== 'day' && k !== 'hr' ? `<ul class="keys"><li><i class="usualkey"></i>いつもの範囲（直近28日の真ん中8割）</li></ul>` : ''}
+    ${k === 'sleep' && cols[pick]?.parts ? stageBar(cols[pick].parts) : ''}</section>
+  <section><dl class="facts">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${ABOUT[k] ? `<p class="note">${ABOUT[k]}</p>` : ''}
+    <details><summary>表で見る</summary><table><tbody>${[...vals].reverse().map(c => `<tr><th>${c.label}</th><td>${m.kind === 'range' ? `${L.fmt(c.lo, 0)}–${L.fmt(c.hi, 0)}` : say(k, c.mid)}</td></tr>`).join('')}</tbody></table></details></section>`;
+}
+
+/* ---------- 今日の画面に出す小さな並び ---------- */
+
+function strip(body, today) {
+  const got = ['steps', 'sleep', 'rest', 'hr', 'kcal'].map(k => [k, B.latest(body.days, k, today, 1)]).filter(([k, l]) => l && (l.ago === 0 || k === 'sleep')).slice(0, 3);
+  if (!got.length) return '';
+  return `<section><h2>今日のからだ</h2><div class="strip">${got.map(([k, l]) => `<button class="t-${METRICS[k].tone}" data-vital="${k}"><span class="cap">${icon(k)}${k === 'rest' ? '安静時' : METRICS[k].name}</span><span class="big">${k === 'sleep' ? `${Math.floor(l.v / 60)}:${two(Math.round(l.v % 60))}` : L.fmt(l.v, 0)}</span></button>`).join('')}</div></section>`;
+}
+
+/* ---------- ルート ---------- */
+
+const merc = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z; };
+function route(track, { w = 340, h = 280, map = false, mini = false } = {}) {
+  const pts = B.trackPoints(track), pad = mini ? 5 : 30;
+  const X = z => pts.map(p => (p.lon + 180) / 360 * 256 * 2 ** z), Y = z => pts.map(p => merc(p.lat, z));
+  const x0 = X(0), y0 = Y(0), bw = Math.max(...x0) - Math.min(...x0), bh = Math.max(...y0) - Math.min(...y0);
+  const z = Math.min(18, Math.log2(Math.min((w - pad * 2) / (bw || 1e-9), (h - pad * 2) / (bh || 1e-9))));
+  const xs = X(z), ys = Y(z), ox = (Math.max(...xs) + Math.min(...xs) - w) / 2, oy = (Math.max(...ys) + Math.min(...ys) - h) / 2;
+  const q = pts.map((_, i) => [f1(xs[i] - ox), f1(ys[i] - oy)]), all = q.map(p => p.join()).join(' ');
+  if (mini) return `<svg class="mini" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${all}"/></svg>`;
+  let tiles = '';
+  if (map) {
+    const tz = Math.min(18, Math.max(5, Math.round(z + .4))), k = 2 ** (z - tz), n = 256 * k;
+    for (let tx = Math.floor(ox / n); tx * n < ox + w; tx++) for (let ty = Math.floor(oy / n); ty * n < oy + h; ty++) tiles += `<image href="https://cyberjapandata.gsi.go.jp/xyz/pale/${tz}/${tx}/${ty}.png" x="${f1(tx * n - ox)}" y="${f1(ty * n - oy)}" width="${f1(n + .5)}" height="${f1(n + .5)}"/>`;
+  }
+  // 速さを5段階に分けて塗る。上下1割は外れ値として端の色に寄せる
+  const v = B.speeds(pts), sorted = [...v].sort((a, b) => a - b), a = sorted[Math.floor(v.length * .1)], b = sorted[Math.floor(v.length * .9)];
+  const cls = v.map(s => (b - a < .15 ? 2 : Math.max(0, Math.min(4, Math.floor((s - a) / (b - a) * 5)))));
+  let lines = '', from = 0;
+  for (let i = 1; i < q.length; i++) if (i === q.length - 1 || cls[i] !== cls[from]) { lines += `<polyline class="v${cls[from]}" points="${q.slice(from, i + 1).map(p => p.join()).join(' ')}"/>`; from = i; }
+  const every = Math.max(1, Math.ceil(track.km / 10)); let marks = '';
+  for (let k = every; k < track.km; k += every) { const i = pts.findIndex(p => p.m >= k * 1000); const far = o => Math.hypot(o[0] - q[i][0], o[1] - q[i][1]) > 17; if (i > 0 && far(q[0]) && far(q.at(-1))) marks += `<g class="km"><circle cx="${q[i][0]}" cy="${q[i][1]}" r="8.5"/><text x="${q[i][0]}" y="${q[i][1] + 3.5}" text-anchor="middle">${k}</text></g>`; }
+  const mpp = 40075016.686 * Math.cos(pts[0].lat * Math.PI / 180) / (256 * 2 ** z), len = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].filter(m => m / mpp <= 90).at(-1) || 20;
+  const [s, e] = [q[0], q.at(-1)];
+  return `<svg class="route ${map ? 'withmap' : ''}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${track.km}kmのルート"><g class="tiles">${tiles}</g><polyline class="under" points="${all}"/>${lines}${marks}<circle class="start" cx="${s[0]}" cy="${s[1]}" r="6"/><rect class="goal" x="${e[0] - 5.5}" y="${e[1] - 5.5}" width="11" height="11" rx="2"/><g class="scale"><path d="M14 ${h - 18}v5H${f1(14 + len / mpp)}v-5"/><text x="${f1(20 + len / mpp)}" y="${h - 11}">${len >= 1000 ? `${len / 1000}km` : `${len}m`}</text></g></svg>`;
+}
+
+/* ---------- 運動の詳細 ---------- */
+
+function area(pts, { tone, h = 120, lo, hi, end, fmtY, lines = [] }) {
+  const right = 34, w = W - right, top = 8, ph = h - top - 20, x = v => f1(v / end * w), y = v => f1(top + ph * (1 - (v - lo) / (hi - lo)));
+  const step = niceStep(hi - lo); let s = '';
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) s += `<line class="grid" x1="0" x2="${w}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${W}" y="${y(v) + 4}" text-anchor="end">${fmtY(v)}</text>`;
+  const d = pts.map(p => `${x(p[0])},${y(p[1])}`).join(' ');
+  return `<svg class="plot t-${tone}" viewBox="0 0 ${W} ${h}" aria-hidden="true">${s}<polygon class="fillarea" points="${x(pts[0][0])},${top + ph} ${d} ${x(pts.at(-1)[0])},${top + ph}"/><polyline class="line" points="${d}"/>${lines.map(([v, t]) => `<text class="tick" x="${Math.max(12, Math.min(w - 14, x(v)))}" y="${h - 3}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
+}
+const PACE = new Set(['run', 'walk']);
+const paceText = (sec, km) => { const s = Math.round(sec / km); return `${Math.floor(s / 60)}'${two(s % 60)}"`; };
+
+function activity(item, body, { year, born, map }) {
+  const t = body.tracks[item.id], hr = body.hrs[item.id], dist = L.typeOf(item.type).dist, secs = item.min * 60;
+  const stats = [
+    item.km && ['距離', L.fmt(item.km, 2), 'km'], ['時間', item.min >= 60 ? `${Math.floor(item.min / 60)}:${two(item.min % 60)}` : item.min, item.min >= 60 ? '' : '分'],
+    item.km && PACE.has(item.type) && secs / item.km < 1800 && ['平均ペース', paceText(secs, item.km), '/km'],
+    item.km && item.type === 'bike' && ['平均速度', L.fmt(item.km / (item.min / 60)), 'km/h'],
+    item.hr && ['平均心拍', item.hr, 'bpm'], hr && ['最高心拍', Math.max(...hr.filter((_, i) => i % 2)), 'bpm'],
+    item.kcal && ['消費カロリー', L.fmt(item.kcal), 'kcal'], item.steps && ['歩数', L.fmt(item.steps), '歩'], t?.ele && t.up > 0 && ['のぼり', t.up, 'm'],
+  ].filter(Boolean);
+  let out = t ? `<div class="routebox">${route(t, { map })}</div><div class="routefoot"><span class="speedkey">ゆっくり<i></i>速い</span><button class="plain" data-act="map" aria-pressed="${map}">${map ? '地図を消す' : '地図を重ねる'}</button></div>${map ? '<p class="credit">地図：地理院タイル（国土地理院）</p>' : ''}` : '';
+  out += `<section><dl class="stats">${stats.map(([a, b, c]) => `<div><dt>${a}</dt><dd><b>${b}</b>${c ? `<small>${c}</small>` : ''}</dd></div>`).join('')}</dl></section>`;
+  if (hr) {
+    const pts = []; for (let i = 0; i < hr.length; i += 2) pts.push([hr[i], hr[i + 1]]);
+    const v = pts.map(p => p[1]), end = Math.max(secs, pts.at(-1)[0]), every = [5, 10, 15, 30, 60, 120].find(m => end / 60 / m <= 5) || 240;
+    out += `<section class="t-hr"><h2>心拍数</h2>${area(pts, { tone: 'hr', h: 150, lo: Math.min(...v) - 8, hi: Math.max(...v) + 8, end, fmtY: x => x, lines: Array.from({ length: Math.floor(end / 60 / every) + 1 }, (_, i) => [i * every * 60, i ? `${i * every}分` : '0']) })}`;
+    if (born) {
+      const max = 220 - (year - born), z = B.zones(hr, max, secs), sum = z.reduce((a, b) => a + b, 0) || 1;
+      out += `<h3>心拍ゾーン</h3><ul class="zones">${B.ZONES.map(([n, f], i) => `<li><span>${n}<small>${i === 0 ? `〜${Math.round(max * .6) - 1}` : i === 4 ? `${Math.round(max * f)}〜` : `${Math.round(max * f)}〜${Math.round(max * (f + .1)) - 1}`}</small></span><span class="zbar"><i class="z${i}" style="--w:${z[i] / sum * 100}%" ${z[i] ? '' : 'hidden'}></i></span><b>${clock(z[i])}</b></li>`).reverse().join('')}</ul><p class="note">最大心拍を ${max}（220−年齢）として分けています。</p>`;
+    } else out += '<div class="row"><button class="sub" data-act="born">生まれ年を入れて心拍ゾーンを見る</button></div>';
+    out += '</section>';
+  }
+  if (t?.sp.length > 1 || (t && t.sp[0]?.[0] === 1000)) {
+    const v = t.sp.map(([m, s]) => m / s), top = Math.max(...v), full = t.sp.filter(s => s[0] === 1000), best = full.length > 1 ? Math.min(...full.map(s => s[1])) : 0;
+    out += `<section><h2>1kmごと</h2><ol class="splits">${t.sp.map(([m, s], i) => `<li><span>${m === 1000 ? i + 1 : L.fmt(m / 1000, 2)}</span><span class="zbar"><i class="${m === 1000 && s === best ? 'best' : ''}" style="--w:${v[i] / top * 100}%"></i></span><b>${item.type === 'bike' ? `${L.fmt(v[i] * 3.6)}<small>km/h</small>` : paceText(s, m / 1000)}</b></li>`).join('')}</ol>${best ? '<p class="note">色の強い棒が、いちばん速かった1kmです。</p>' : ''}</section>`;
+  }
+  if (t?.ele) {
+    const p = B.trackPoints(t), e = p.map(x => x.ele), lo = Math.min(...e), hi = Math.max(...e);
+    if (hi - lo >= 5) out += `<section><h2>標高</h2>${area(p.map(x => [x.m, x.ele]), { tone: 'steps', lo: lo - (hi - lo) * .15, hi: hi + (hi - lo) * .1, end: p.at(-1).m, fmtY: x => `${L.fmt(x)}m`, lines: [0, .5, 1].map(f => [f * p.at(-1).m, f ? `${L.fmt(f * p.at(-1).m / 1000)}km` : '0']) })}</section>`;
+  }
+  if (item.feel || item.memo) out += `<section><h2>メモ</h2><p>${[['', '楽だった', 'ちょうどいい', 'きつかった'][item.feel || 0], item.memo && item.memo.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)].filter(Boolean).join('・')}</p></section>`;
+  if (!t && dist) out += `<section><h2>ルート</h2><p class="note">GPSのファイル（GPX・TCX）を選ぶと、走った道とラップが出ます。</p><div class="row"><button class="sub" data-act="gpx">ルートを追加する</button></div></section>`;
+  return out;
+}
+
+return { clock, icon, METRICS, focus, vitals, SPANS, series, lastWith, reading, vitalPlot, vital, strip, route, paceText, activity };
 })();
 
-const KEY = 'fit.v1';
+const KEY = 'fit.v1', BODY = 'fit.body.v1';
 // iPhone アプリ（ios/）や Scriptable（scriptable/main.src.js）の中で動いているときだけ存在する。保存先はそちらのファイルになる
 const host = window.__host || null;
 const viaShortcut = host?.kind === 'scriptable';
@@ -726,10 +1384,24 @@ function commit(next) {
   return true;
 }
 
+// からだのデータとルートは量が多いので、運動の記録とは別に保存する
+let body = loadBody();
+function loadBody() {
+  if (host) return B.cleanBody(host.body);
+  try { return B.cleanBody(JSON.parse(localStorage.getItem(BODY))); } catch { return B.emptyBody(); }
+}
+function commitBody(next) {
+  if (host) { host.post('body', JSON.stringify(next)); body = next; return true; }
+  try { localStorage.setItem(BODY, JSON.stringify(next)); } catch { toast('保存できませんでした。端末の空き容量を確認してください'); return false; }
+  body = next;
+  return true;
+}
+
 /* ---------- 部品 ---------- */
 
 const lanes = `<svg class="lanes" viewBox="0 0 400 360" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">${[70, 116, 162, 208, 254, 300].map(r => `<path d="M${400 - r * .55} -10V${60}A${r} ${r} 0 0 0 ${400 - r * .55 + r} ${60 + r}H420"/>`).join('')}</svg>`;
-const slim = title => `<div class="track slim">${lanes}<h1>${title}</h1></div>`;
+const gear = `<button class="gear" data-go="set" aria-label="設定">${U.icon('set')}</button>`;
+const slim = (title, back, extra = '') => `<div class="track slim">${lanes}<div class="bar1">${back ? `<button class="backbtn" data-act="back">${U.icon('back')}<span>${back}</span></button>` : ''}<h1>${title}</h1>${back ? '' : gear}</div>${extra}</div>`;
 
 function weekPills(ws) {
   const t = today();
@@ -745,14 +1417,13 @@ function weekPills(ws) {
 }
 
 function itemRow(i) {
-  const pace = i.type === 'run' && i.km ? i.min / i.km : 0;
   const det = [
     i.km && `${L.fmt(i.km, 2)}km`,
-    pace && pace < 30 && `${Math.floor(pace)}分${String(Math.floor(pace % 1 * 60)).padStart(2, '0')}秒/km`,
-    i.kcal && `${L.fmt(i.kcal)}kcal`, i.hr && `平均${i.hr}bpm`, i.steps && `${L.fmt(i.steps)}歩`,
-    ['', '楽だった', 'ちょうどいい', 'きつかった'][i.feel || 0], i.memo && esc(i.memo),
-  ].filter(Boolean).join('・');
-  return `<li><button data-edit="${esc(i.id)}"><time datetime="${i.date}">${md(i.date)}<small>${dow(i.date)}曜</small></time><span><strong>${esc(L.nameOf(i))}</strong>${det ? `<span class="det">${det}</span>` : ''}</span><span class="min"><b>${i.min}</b> 分</span></button></li>`;
+    i.type === 'run' && i.km && i.min / i.km < 30 && `${U.paceText(i.min * 60, i.km)}/km`,
+    i.hr && `${i.hr}bpm`, !i.km && !i.hr && i.kcal && `${L.fmt(i.kcal)}kcal`,
+  ].filter(Boolean).join('・') || ['', '楽だった', 'ちょうどいい', 'きつかった'][i.feel || 0];
+  const t = body.tracks[i.id];
+  return `<li><button data-open="${esc(i.id)}"><time datetime="${i.date}">${md(i.date)}<small>${dow(i.date)}曜</small></time><span class="what"><span><strong>${esc(L.nameOf(i))}</strong>${det ? `<span class="det">${det}</span>` : ''}</span>${t ? U.route(t, { w: 52, h: 44, mini: true }) : ''}</span><span class="min"><b>${i.min}</b> 分</span></button></li>`;
 }
 const byNew = (a, b) => (a.date === b.date ? b.at - a.at : a.date < b.date ? 1 : -1);
 const list = items => `<ul class="list">${[...items].sort(byNew).map(itemRow).join('')}</ul>`;
@@ -779,12 +1450,13 @@ function home() {
     .sort((a, b) => b.value / b.next - a.value / a.next).slice(0, 2);
   const unsaved = state.items.length - state.backupCount;
   return `<div class="track">${lanes}
-    <h1>今週動いた日</h1>
+    <div class="bar1"><h1>今週動いた日</h1>${gear}</div>
     <p class="score"><b>${ws.done}</b><span>/ <b>${ws.goal}</b> 日</span></p>
     <p class="say">${L.sayWeek(state, ws, today())}</p>
     ${weekPills(ws)}<p class="unit">数字は分。60分で満タン</p>
   </div>
   ${installCard()}
+  ${U.strip(body, today())}
   ${favs.length ? `<section><h2>いつものを1タップで記録</h2><div class="quick">${favs.map((f, k) => `<button data-fav="${k}"><span>${esc(L.nameOf(f))}</span><span><b>${f.min}</b> <small>分</small></span></button>`).join('')}</div></section>`
     : `<section><h2>週に何日、動きたい？</h2>${goalPicker(ws.goal)}<p class="note">少なめがおすすめです。毎日でなくても、週の目標を守れば「連続」は続きます。</p><div class="row"><button class="main" data-act="add">最初の1回を記録する</button></div></section>`}
   ${near.length ? `<section><h2>もうすぐ届く節目</h2><ul class="next">${near.map(m => `<li><div><span>${m.name}${L.stepLabel(m.id, m.next) ? `：${L.stepLabel(m.id, m.next)}` : ''}</span><small>${N(L.fmt(m.value))} / ${L.fmt(m.next)}${m.unit}</small></div><span class="bar"><i style="--w:${m.value / m.next * 100}%"></i></span></li>`).join('')}</ul></section>` : ''}
@@ -809,7 +1481,7 @@ function log() {
   }).join('');
   const shown = picked ? items.filter(i => i.date === picked) : items;
   const sum = L.totals(items);
-  return `${slim('履歴')}<section>
+  return `${slim('運動')}<section>
     <div class="month"><button data-month="-1" aria-label="前の月">‹</button><h2>${y}年${m}月</h2><button data-month="1" aria-label="次の月" ${month >= t.slice(0, 7) ? 'disabled' : ''}>›</button></div>
     <div class="cal">${DOW.map(d => `<span>${d}</span>`).join('')}${'<span></span>'.repeat(blanks)}${cells}</div>
   </section>
@@ -862,6 +1534,43 @@ function grow() {
   <section><h2>手に入れた節目</h2>${ms.map(m => `<h3>${m.name}</h3><ul class="bibs">${m.reached.slice(-3).map(s => bib(m, s)).join('')}${m.next ? bib(m, m.next, true) : ''}</ul>`).join('')}</section>`;
 }
 
+/* ---------- からだ・運動の詳細 ---------- */
+
+let vitalKey = 'hr', span = 'week', pick = 0, openId = null, mapOn = false, from = 'home', keptScroll = 0;
+const guide = () => `<p>${host ? `心拍・睡眠・歩数・消費カロリーは、ヘルスケアから自動で入ります。血中酸素・ストレス・睡眠の深さは、Xiaomi から書き出したファイルで入ります。` : 'Xiaomi から書き出したファイルを選ぶと、心拍・睡眠・歩数・血中酸素・ストレスがまとめて入ります。'}</p>
+  <div class="row">${viaShortcut ? '<button class="main" data-act="body-guide">設定の手順を見る</button>' : ''}<button class="${viaShortcut ? 'sub' : 'main'}" data-act="import">ファイルを選ぶ</button></div>
+  <p class="note">選ぶのは、名前が <strong>hlth_center_fitness_data.csv</strong> で終わるファイルです。用意のしかたは「設定」にあります。</p>`;
+const vitalsView = () => slim('からだ') + U.vitals(body, today(), guide());
+const vitalView = () => slim(U.METRICS[vitalKey].name, 'からだ') + U.vital(body, vitalKey, span, pick, today());
+function openVital(k) { vitalKey = k; span = k === 'hr' ? 'day' : 'week'; pick = U.lastWith(U.series(body, k, span, today()).cols); go('vital'); }
+function activityView() {
+  const i = state.items.find(x => x.id === openId);
+  if (!i) return slim('運動', '戻る');
+  const time = i.mi ? new Date(L.startedAt(i)).toLocaleTimeString('ja-JP', { hour: 'numeric', minute: '2-digit' }) : '';
+  return `${slim(esc(L.nameOf(i)), '戻る', `<p class="sub1">${md(i.date)}（${dow(i.date)}）${time}</p>`)}${U.activity(i, body, { year: new Date().getFullYear(), born: state.born, map: mapOn })}
+    <section><div class="row"><button class="sub" data-edit="${esc(i.id)}">記録を直す</button>${body.tracks[i.id] ? '<button class="plain" data-act="untrack">ルートを外す</button>' : ''}</div></section>`;
+}
+function go(next) { if (VIEWS[view] !== activityView && view !== 'vital') { from = view; keptScroll = scrollY; } view = next; render(true); }
+function scrub(x) {
+  const box = $('#scrub'), svg = box.firstElementChild, r = svg.getBoundingClientRect(), { cols } = U.series(body, vitalKey, span, today());
+  setPick(Math.floor((x - r.left) / (r.width * svg.dataset.w) * cols.length), cols);
+}
+function setPick(n, cols = U.series(body, vitalKey, span, today()).cols) {
+  n = Math.max(0, Math.min(cols.length - 1, n));
+  if (n === pick) return;
+  pick = n;
+  $('#scrub').innerHTML = U.vitalPlot(body, vitalKey, span, pick, today());
+  $('#scrub').setAttribute('aria-valuenow', pick); $('#scrub').setAttribute('aria-valuetext', cols[pick].label);
+  $('#reading').innerHTML = U.reading(vitalKey, cols[pick], span);
+}
+let dragging = false;
+document.addEventListener('pointerdown', e => { if (e.target.closest('#scrub')) { dragging = true; scrub(e.clientX); } });
+document.addEventListener('pointermove', e => { if (dragging && $('#scrub')) scrub(e.clientX); });
+// 指を離したら、睡眠の内訳など下の表示もまとめて更新する
+const drop = () => { if (!dragging) return; dragging = false; if (view === 'vital') render(); };
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, drop);
+document.addEventListener('keydown', e => { if (e.target.id === 'scrub' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); setPick(pick + (e.key === 'ArrowRight' ? 1 : -1)); } });
+
 /* ---------- 設定 ---------- */
 
 const goalPicker = goal => `<fieldset class="days"><legend>週の目標（日）</legend>${[1, 2, 3, 4, 5, 6, 7].map(d => `<label><input type="radio" name="goal" value="${d}" ${d === goal ? 'checked' : ''} aria-label="週${d}日"><span>${d}</span></label>`).join('')}</fieldset>`;
@@ -871,25 +1580,31 @@ function settings() {
   const last = state.backupAt ? `最後の書き出し：${new Date(state.backupAt).toLocaleDateString('ja-JP')}` : 'まだ書き出していません。';
   return `${slim('設定')}
   <section><h2>目標</h2>${goalPicker(goal)}<p class="note">変更は今週から効きます。過去の週の達成はそのまま残ります。</p></section>
+  <section><h2>心拍ゾーン</h2><label class="field">生まれ年（西暦）<input id="born" type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear()}" value="${state.born || ''}" placeholder="例：1985"></label><p class="note">最大心拍（220−年齢）を見積もって、運動の強さを5段階に分けるために使います。</p></section>
   ${host ? `<section><h2>ヘルスケアとの連携</h2>
     <p>${host.linked ? (viaShortcut ? 'ショートカットが動くたびに、新しい運動を取り込みます。' : 'アプリを開くたびに、新しい運動を自動で取り込みます。') : 'バンドで測った運動を、iPhone の「ヘルスケア」経由で自動で記録します。'}</p>
     <div class="row"><button class="main" data-act="health">${host.linked ? '今すぐ取り込む' : viaShortcut ? '設定の手順を見る' : 'ヘルスケアと連携'}</button></div>
-    ${host.last ? `<p class="note">最後に届いたのは${esc(host.last.when)}、${host.last.count}件${host.last.unread ? `（読めなかったもの${host.last.unread}件）` : ''}。</p>${host.last.unread || !host.last.count ? `<details><summary>届いた内容を見る</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(host.last.sample || '（空でした）')}</p></details>` : ''}` : ''}
+    ${host.last ? `<p class="note">最後に届いたのは${esc(host.last.when)}、運動${host.last.count}件${host.last.bodyDays ? `・からだのデータ${host.last.bodyDays}日分` : ''}${host.last.bad?.length ? `（${host.last.bad.map(esc).join('・')}は読めず）` : ''}${host.last.unread ? `（読めなかったもの${host.last.unread}件）` : ''}。</p>${host.last.unread || host.last.bad?.length || !(host.last.count || host.last.bodyDays) ? `<details><summary>届いた内容を見る</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(host.last.sample || '（空でした）')}</p></details>` : ''}` : ''}
     <details><summary>運動が入ってこないとき</summary><ol>
       <li>Mi Fitness の「プロフィール」→「第三者データ」で、ヘルスケアへの共有をオンにする</li>
       <li>Mi Fitness を開いて、バンドの同期が終わるまで待つ</li>
       <li>iPhone の「ヘルスケア」アプリ右上の自分のアイコン →「アプリ」→「つづく」で、すべてオンになっているか確かめる</li>
     </ol></details></section>` : ''}
   <section><h2>${host ? 'ファイルから取り込む' : 'Xiaomi Smart Band の記録を取り込む'}</h2>
-    <p>Mi Fitness から書き出したファイルを選ぶと、ワークアウトの時間・距離・消費カロリー・平均心拍がまとめて入ります。</p>
+    <p>Mi Fitness から書き出したファイル（運動・からだのデータ）と、GPSのファイル（GPX・TCX）を読み込めます。まとめて選んでも大丈夫です。</p>
     <div class="row"><button class="main" data-act="import">ファイルを選ぶ</button></div>
     <p class="note">同じ日・同じ種目の手入力があれば、重複させずに数値だけバンドの値に置き換えます。何度取り込んでも二重にはなりません。</p>
     <details><summary>ファイルの用意のしかた</summary><ol>
       <li>Mi Fitness アプリで、クラウド同期をオンにしておく</li>
       <li>ブラウザで account.xiaomi.com にログインし、「プライバシー」→「データを管理」→「Mi Fitness」のダウンロードを選ぶ</li>
       <li>届いたメールからファイルをダウンロードし、メールに書かれたパスワードで解凍する</li>
-      <li>名前が <strong>hlth_center_sport_record.csv</strong> で終わるファイルを、上のボタンから選ぶ</li>
+      <li>名前が <strong>hlth_center_sport_record.csv</strong>（運動）と <strong>hlth_center_fitness_data.csv</strong>（からだ）で終わる2つを、上のボタンから選ぶ</li>
     </ol><p class="note">画面の文言は変わることがあります。メールは数分で届くことが多いですが、混み具合によります。</p></details>
+    <details><summary>GPSのルートを入れるには</summary><ol>
+      <li>Mi Fitness の「プロフィール」→「第三者データ」で、Strava（無料）と連携する</li>
+      <li>運動のあと、ブラウザで strava.com を開き、その運動の「…」から「GPXをエクスポート」を選ぶ</li>
+      <li>保存した GPX を、上のボタンから選ぶ。時刻の合う運動に自動で付きます</li>
+    </ol><p class="note">ルートは自宅の場所が分かる情報です。バックアップのファイルにも入るので、人に渡すときは気をつけてください。「地図を重ねる」を押したときだけ、その付近の地図画像を国土地理院から読み込みます。</p></details>
   </section>
   <section><h2>バックアップ</h2>
     <p>記録はこのスマホの中だけにあります。機種変更やデータ消去に備えて、ときどき書き出してください。</p>
@@ -900,11 +1615,11 @@ function settings() {
 
 /* ---------- 描画 ---------- */
 
-const VIEWS = { home, log, grow, set: settings };
+const VIEWS = { home, log, body: vitalsView, grow, set: settings, vital: vitalView, act: activityView };
 let view = 'home';
 function render(top) {
   $('#view').innerHTML = VIEWS[view]();
-  for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === (view === 'vital' ? 'body' : view === 'act' ? from : view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (top) { scrollTo(0, 0); $('#view').focus({ preventScroll: true }); }
 }
 let toastTimer;
@@ -982,9 +1697,13 @@ function add(item) {
 function remove() {
   const gone = editing, before = state;
   if (!commit({ ...state, items: state.items.filter(i => i.id !== gone.id), skip: gone.mi ? [...state.skip, gone.mi] : state.skip })) return;
-  $('#sheet').close(); render();
+  const was = body, { [gone.id]: _t, ...tracks } = body.tracks, { [gone.id]: _h, ...hrs } = body.hrs;
+  if (_t || _h) commitBody({ ...body, tracks, hrs });
+  $('#sheet').close();
+  if (view === 'act') view = from;
+  render();
   toast('削除しました', '元に戻す', () => {
-    if (commit({ ...state, items: [...state.items, gone], skip: before.skip })) render();
+    if (commit({ ...state, items: [...state.items, gone], skip: before.skip })) { if (_t || _h) commitBody(was); render(); }
   });
 }
 
@@ -992,9 +1711,9 @@ function remove() {
 
 async function backup() {
   const next = { ...state, backupAt: Date.now(), backupCount: state.items.length };
-  if (host) { host.post('export', JSON.stringify(next)); if (commit(next)) render(); return; }
-  const name = `tsuzuku-${today()}.json`, body = JSON.stringify(next);
-  const file = new File([body], name, { type: 'application/json' });
+  if (host) { host.post('export', JSON.stringify({ ...next, body })); if (commit(next)) render(); return; }
+  const name = `tsuzuku-${today()}.json`;
+  const file = new File([JSON.stringify({ ...next, body })], name, { type: 'application/json' });
   if ((ios || /Android/.test(navigator.userAgent)) && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; return download(file, name, next); }
     if (commit(next)) render();
@@ -1007,27 +1726,49 @@ function download(file, name, next) {
   if (commit(next)) render();
   toast('バックアップを書き出しました');
 }
+let gpxFor = null;
 async function readFiles(files) {
-  let next = state, added = 0, merged = 0, already = 0, unreadable = 0, known = 0;
-  for (const f of files) {
-    const src = await f.text();
-    const band = L.parseBandCSV(src);
+  let next = state, nb = body, added = 0, merged = 0, already = 0, unreadable = 0, known = 0, days = 0, routes = 0, last = null;
+  const hr = [], notes = new Set(), src = [];
+  for (const f of files) src.push([f.name, await f.text()]);
+  // 運動の記録を先に読む。心拍やルートを、その運動に結びつけるため
+  src.sort((a, b) => /<(gpx|TrainingCenter)/i.test(a[1].slice(0, 2000)) - /<(gpx|TrainingCenter)/i.test(b[1].slice(0, 2000)));
+  for (const [, text] of src) {
+    const band = L.parseBandCSV(text);
     if (band) {
       const r = L.mergeBand(next, band.items);
       next = r.state; added += r.added; merged += r.merged; already += r.already; unreadable += band.unreadable; known++;
       continue;
     }
+    const fit = B.parseFitnessCSV(text);
+    if (fit) { known++; days += Object.keys(fit.days).length; nb = { ...nb, days: B.mergeDays(nb.days, fit.days) }; for (const x of fit.hr) hr.push(x); if (!fit.used) notes.add('からだのデータは見つかりませんでした'); continue; }
+    const g = B.attachTrack(next, nb, text, src.length === 1 ? gpxFor : null);
+    if (g) {
+      known++;
+      if (g.error) notes.add(g.error === 'time' ? 'ルートに時刻が入っていないため読めませんでした' : 'ルートが短すぎるため除外しました');
+      else { next = g.state; nb = g.body; routes++; last = g.item.id; if (g.added) added++; }
+      continue;
+    }
     let raw = null;
-    try { raw = JSON.parse(src); } catch { /* JSON でもない */ }
-    if (raw && Array.isArray(raw.items)) { const r = L.mergeBackup(next, raw); next = r.state; added += r.added; known++; }
+    try { raw = JSON.parse(text); } catch { /* JSON でもない */ }
+    if (raw && Array.isArray(raw.items)) {
+      const r = L.mergeBackup(next, raw), b = B.cleanBody(raw.body), ids = new Set(r.state.items.map(i => i.id)), mine = o => Object.fromEntries(Object.entries(o).filter(([k]) => ids.has(k)));
+      next = r.state; added += r.added; known++;
+      if (!next.born && raw.born) next = { ...next, born: L.cleanState(raw).born };
+      days += Object.keys(b.days).length;
+      nb = { ...nb, days: B.mergeDays(nb.days, b.days), tracks: { ...mine(b.tracks), ...nb.tracks }, hrs: B.addHrs(mine(b.hrs), nb.hrs) };
+    }
   }
   if (!known) {
-    const zip = [...files].some(f => /\.(zip|7z|rar)$/i.test(f.name));
-    return toast(zip ? '先に解凍してから、中のCSVファイルを選んでください' : '読み込めるファイルではありませんでした。hlth_center_sport_record.csv を選んでください');
+    const zip = src.some(([n]) => /\.(zip|7z|rar)$/i.test(n));
+    return toast(zip ? '先に解凍してから、中のファイルを選んでください' : '読み込めるファイルではありませんでした。Mi Fitness のCSV、GPX、バックアップを選べます');
   }
-  if ((added || merged) && !commit(next)) return;
+  if (hr.length) nb = { ...nb, hrs: B.addHrs(nb.hrs, B.workoutHr(next.items, hr)) };
+  if (next !== state && !commit(next)) return;
+  if (nb !== body && !commitBody(nb)) return;
+  if (routes === 1 && src.length === 1) { openId = last; if (view !== 'act') { go('act'); } }
   render();
-  toast([`${added}件を追加`, merged && `${merged}件に数値を補完`, already && `${already}件は取り込み済み`, unreadable && `${unreadable}件は1分未満などで除外`].filter(Boolean).join('、'));
+  toast([added && `${added}件を追加`, merged && `${merged}件に数値を補完`, routes && `ルート${routes}件を反映`, days && `からだのデータ${days}日分を反映`, already && `${already}件は取り込み済み`, unreadable && `${unreadable}件は1分未満などで除外`, ...notes].filter(Boolean).join('、') || '新しい記録はありませんでした');
 }
 
 /* ---------- 操作 ---------- */
@@ -1042,11 +1783,20 @@ const ACTS = {
   delete: remove,
   backup,
   health: () => host.post('health', ''),
-  import: () => $('#file').click(),
+  import: () => { gpxFor = null; $('#file').click(); },
   install: async () => { const p = installPrompt; installPrompt = null; await p.prompt(); render(); },
+  back: () => { view = view === 'vital' ? 'body' : from; render(); scrollTo(0, view === from ? keptScroll : 0); },
+  map: () => { mapOn = !mapOn; render(); document.querySelector('[data-act=map]').focus(); },
+  gpx: () => { gpxFor = openId; $('#file').click(); },
+  untrack: () => {
+    const was = body, { [openId]: _, ...tracks } = body.tracks;
+    if (commitBody({ ...body, tracks })) { render(); toast('ルートを外しました', '元に戻す', () => { if (commitBody(was)) render(); }); }
+  },
+  born: () => { view = 'set'; render(true); $('#born').scrollIntoView({ block: 'center' }); $('#born').focus(); },
+  'body-guide': () => host.post('guide', 'body'),
   wipe: () => {
-    const msg = `記録${state.items.length}件と設定をすべて消します。元に戻せません。`;
-    const go = () => { if (commit(L.emptyState())) { view = 'home'; render(true); toast('すべて消しました'); } };
+    const msg = `記録${state.items.length}件と、からだのデータ、設定をすべて消します。元に戻せません。`;
+    const go = () => { if (commit(L.emptyState()) && commitBody(B.emptyBody())) { view = 'home'; render(true); toast('すべて消しました'); } };
     if (viaShortcut) toast(msg, 'すべて消す', go); // Scriptable の画面では confirm が出ない
     else if (confirm(msg)) go();
   },
@@ -1057,6 +1807,9 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.act) ACTS[d.act](b);
   else if (d.go) { view = d.go; picked = null; month = today().slice(0, 7); pickedWeek = 11; render(true); }
+  else if (d.open) { openId = d.open; mapOn = false; go('act'); }
+  else if (d.vital) openVital(d.vital);
+  else if (d.span) { span = d.span; pick = U.lastWith(U.series(body, vitalKey, span, today()).cols); render(); document.querySelector(`[data-span=${span}]`).focus(); }
   else if (d.edit) openForm(state.items.find(i => i.id === d.edit));
   else if (d.fav) { const f = L.favourites(state.items)[d.fav]; add(L.cleanItem({ type: f.type, name: f.name, min: f.min, date: today() })); }
   else if (d.min) { minTouched = true; field('error').hidden = true; setMin(Math.max(1, Math.min(1440, (Number(field('min').value) || 0) + Number(d.min)))); }
@@ -1071,6 +1824,11 @@ document.addEventListener('change', e => {
       render(); document.querySelector('[name=goal]:checked').focus();
     }
   } else if (e.target.name === 'type') syncType();
+  else if (e.target.id === 'born') {
+    const y = Number(e.target.value), age = new Date().getFullYear() - y;
+    if (e.target.value && !(age >= 5 && age <= 110)) return toast('西暦4けたで入れてください（例：1985）');
+    if (commit({ ...state, born: y || 0 })) toast(y ? '保存しました' : '生まれ年を消しました');
+  }
 });
 field('min').addEventListener('input', () => { minTouched = true; setMin(field('min').value); });
 $('#form').addEventListener('input', () => { field('error').hidden = true; });
@@ -1085,19 +1843,23 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden || shownDay === today()) return;
   shownDay = today(); month = shownDay.slice(0, 7); picked = null; pickedWeek = 11; render();
 });
-addEventListener('storage', e => { if (e.key === KEY) { state = load(); render(); } });
+addEventListener('storage', e => { if (e.key === KEY || e.key === BODY) { state = load(); body = loadBody(); render(); } });
 
 // アプリ側から呼ばれる。ヘルスケアの運動を受け取って記録に足す
 if (host) window.tsuzuku = {
   toast,
-  receive(items, manual, last) {
+  receive(items, manual, last, days, hr) {
     if (last) host.last = last;
     const first = !host.linked;
     host.linked = true;
     const r = L.mergeBand(state, items.map(L.cleanItem).filter(Boolean));
     if ((r.added || r.merged) && !commit(r.state)) return;
+    const next = { ...body, days: B.mergeDays(body.days, days || {}), hrs: B.addHrs(body.hrs, B.workoutHr(state.items, hr || [])) };
+    const fresh = JSON.stringify(next) !== JSON.stringify(body);
+    if (fresh) commitBody(next);
     render();
     if (r.added || r.merged) toast(`ヘルスケアから${[r.added && `${r.added}件を追加`, r.merged && `${r.merged}件に数値を補完`].filter(Boolean).join('、')}`);
+    else if (manual && fresh) toast('からだのデータを更新しました');
     else if (manual) toast(first ? '連携しました。運動が見つかり次第、ここに入ります' : '新しい運動はありませんでした');
   },
 };

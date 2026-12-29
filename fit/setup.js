@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-const text = { template: $('#template').textContent };
+const text = { template: $('#template').textContent, template2: `\n${$('#template2').textContent.trim()}` };
 // iPhone ではボタンを押した瞬間にしかコピーできないので、先に読んでおく
 fetch('scriptable/loader.js', { cache: 'no-cache' }).then(r => (r.ok ? r.text() : Promise.reject())).then(s => {
   text.loader = s; $('[data-copy=loader]').disabled = false;
