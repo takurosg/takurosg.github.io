@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#bf3a1d">
+<meta name="theme-color" content="#0f1a28">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -16,13 +16,13 @@ section ol, section ul { padding-left: 1.5em; } section li { margin-bottom: 12px
 a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 pre { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(--fill); font: 14px/1.6 ui-monospace, monospace; overflow-x: auto; }
 .check { display: flex; gap: 12px; align-items: center; min-height: 52px; margin-top: 14px; padding: 0 16px; border-radius: 26px; background: var(--fill); font-weight: 600; }
-.check input { width: 22px; height: 22px; accent-color: var(--track); }
-.ok { padding: 12px 16px; border-radius: 14px; background: var(--sun); color: #2b1c00; font-size: 15px; }
+.check input { width: 22px; height: 22px; accent-color: var(--accent); }
+.ok { padding: 12px 16px; border-radius: 14px; background: #1a2412; box-shadow: inset 0 0 0 1px #c8ff4d59; font-size: 15px; }
 </style>
 </head>
 <body>
 <main>
-<div class="track slim"><h1>ウィジェットとヘルスケア連携の設定</h1><p>iPhoneだけで、20〜30分ほど。途中でやめても、続きから再開できます。</p></div>
+<div class="track slim"><h1>ウィジェットとヘルスケア連携の設定</h1><p>iPhoneだけで、20〜40分ほど。途中でやめても、続きから再開できます。</p></div>
 
 <section><h2>1. アプリを2つ入れる</h2>
 <p>どちらも無料です。</p>
@@ -89,7 +89,39 @@ pre { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(-
 <p class="note">これで、Mi Fitnessを開いて閉じるたびに取り込まれます。ウィジェットへの反映は、iOSの都合で遅れることがあります。</p>
 <label class="check"><input type="checkbox" id="c6">できた</label></section>
 
-<section><p class="note">記録と運動のデータは、このiPhoneの中だけで受け渡します。外部には送りません。ボタンの名前は、アプリやiOSの版によって少し違うことがあります。</p></section>
+<section id="body"><h2>7. 心拍・睡眠・歩数も取り込む（なくてもOK）</h2>
+<p>手順5の「つづく取り込み」を開き、「繰り返しの終了」と「Run Script」の<strong>間</strong>に、次を足します。</p>
+<ol>
+<li>「ヘルスケア」で検索して <strong>ヘルスケアサンプルを検索</strong> を種類ごとに追加し、それぞれ設定する
+<table><thead><tr><th>種類</th><th>期間</th><th>グループ</th></tr></thead><tbody>
+<tr><th>歩数</th><td>過去14日</td><td>日</td></tr>
+<tr><th>アクティブエネルギー</th><td>過去14日</td><td>日</td></tr>
+<tr><th>心拍数</th><td>過去1日</td><td>なし</td></tr>
+<tr><th>睡眠</th><td>過去7日</td><td>なし</td></tr>
+<tr><th>体重（体重計がヘルスケアにつながる場合だけ）</th><td>過去30日</td><td>なし</td></tr>
+</tbody></table>
+<p class="note">並べ替えはどれも「開始日」にします。上限はオフのままにします。</p></li>
+<li><strong>テキスト</strong> を追加し、下のひな形を貼る<div class="row"><button class="sub" data-copy="template2">ひな形をコピー</button></div>
+<pre id="template2">
+歩数の日時=
+歩数の値=
+消費の日時=
+消費の値=
+心拍の日時=
+心拍の値=
+睡眠の開始=
+睡眠の終了=
+睡眠の値=
+体重の日時=
+体重の値=</pre>
+<p class="note">いちばん上の空いた行に「繰り返しの結果」を入れます。各「=」の後ろには、対応する検索結果を入れます。入れた項目を押して、日時・開始は「開始日」、終了は「終了日」、値は「値」を選びます。</p></li>
+<li><strong>Run Script</strong> の Parameter を、いま作った「テキスト」に変える</li>
+</ol>
+<p class="ok">「▶」を押して「運動◯件とからだのデータ◯日分を受け取りました」と出れば成功です。「つづく」の「からだ」に数字が出ます。</p>
+<p class="note">血中酸素・ストレス・睡眠の深さは、ヘルスケアに届かない場合があります。そのときは「つづく」の「設定」から、Xiaomi の書き出しファイルを読み込んでください。</p>
+<label class="check"><input type="checkbox" id="c7">できた</label></section>
+
+<section><p class="note">記録と運動のデータは、このiPhoneの中だけで受け渡します。外部には送りません。GPSのルートを表示するときだけ、その付近の地図画像を国土地理院から読み込みます。ボタンの名前は、アプリやiOSの版によって少し違うことがあります。</p></section>
 </main>
 <div id="toast" role="status" hidden></div>
 <script type="module" src="setup.js"></script>

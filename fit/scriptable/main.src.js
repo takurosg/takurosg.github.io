@@ -14,17 +14,19 @@ const health = () => readJSON('health.json', null);
 /* ---------- ショートカットから ---------- */
 
 function receive(input) {
-  const { items, unread } = L.parseHealth(input);
   const text = (Array.isArray(input) ? input : [input]).map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join('\n');
-  const old = health();
+  const got = B.parseSamples(text), before = B.beforeSamples(text);
+  const { items, unread } = got.used && !before.includes('種目') ? { items: [], unread: 0 } : L.parseHealth(before);
+  const old = health(), days = B.lastDays(B.mergeDays(old?.days || {}, got.days), 60);
   // 何も読めなかったときは、前に届いた運動を残す
-  fm.writeString(at('health.json'), JSON.stringify({ at: Date.now(), items: items.length ? items : old?.items || [], count: items.length, unread, sample: text.slice(0, 400) }));
-  Script.setShortcutOutput(items.length ? `つづく：運動${items.length}件を受け取りました` : `つづく：運動を読み取れませんでした。\n届いた内容：\n${text.slice(0, 200) || '（空）'}`);
+  fm.writeString(at('health.json'), JSON.stringify({ at: Date.now(), items: items.length ? items : old?.items || [], count: items.length, unread, days, hr: got.hr.length ? got.hr : old?.hr || [], bodyDays: Object.keys(got.days).length, bad: got.bad, sample: text.slice(0, 400) }));
+  const read = [items.length && `運動${items.length}件`, got.used && `からだのデータ${Object.keys(got.days).length}日分`].filter(Boolean).join('と');
+  Script.setShortcutOutput(read ? `つづく：${read}を受け取りました${got.bad.length ? `（${got.bad.join('・')}は読めませんでした）` : ''}` : `つづく：運動を読み取れませんでした。\n届いた内容：\n${text.slice(0, 200) || '（空）'}`);
 }
 
 /* ---------- アプリ画面 ---------- */
 
-const lastInfo = h => h && { when: new Date(h.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }), count: h.count, unread: h.unread, sample: h.sample };
+const lastInfo = h => h && { when: new Date(h.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }), count: h.count, unread: h.unread, bodyDays: h.bodyDays || 0, bad: h.bad || [], sample: h.sample };
 const forPage = v => JSON.stringify(v ?? null).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 async function appHTML() {
@@ -47,14 +49,15 @@ async function openApp() {
   const state = fm.fileExists(at('state.json')) ? readJSON('state.json', undefined) : null;
   if (state === undefined) throw new Error('記録のファイルを読めませんでした。上書きを避けるため、開くのを止めました');
   if (state) fm.writeString(at('state.bak.json'), JSON.stringify(state));
+  const bodyData = readJSON('body.json', null);
 
-  const host = `<script>window.__host = { kind: 'scriptable', linked: ${!!h}, last: ${forPage(lastInfo(h))}, state: ${forPage(state)},
+  const host = `<script>window.__host = { kind: 'scriptable', linked: ${!!h}, last: ${forPage(lastInfo(h))}, state: ${forPage(state)}, body: ${forPage(bodyData)},
     rev: 0, saved: null, asks: [],
     post(name, body) { if (name === 'save') { this.saved = body; this.rev++; } else this.asks.push([name, body]); },
     poll(rev) { return JSON.stringify([this.rev, this.rev > rev ? this.saved : null, this.asks.splice(0)]); } };</script>`;
   const web = new WebView();
   await web.loadHTML((await appHTML()).replace('<!--HOST-->', () => host), SITE);
-  const give = manual => web.evaluateJavaScript(`tsuzuku.receive(${forPage(h.items)}, ${manual}, ${forPage(lastInfo(h))}); 1`);
+  const give = manual => web.evaluateJavaScript(`tsuzuku.receive(${forPage(h.items)}, ${manual}, ${forPage(lastInfo(h))}, ${forPage(h.days || {})}, ${forPage(h.hr || [])}); 1`);
 
   const step = async () => {
     if (busy) return;
@@ -64,6 +67,8 @@ async function openApp() {
       if (text) { fm.writeString(at('state.json'), text); saved = rev; }
       for (const [name, body] of asks) {
         if (name === 'health') Safari.open(h ? `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}` : `${SITE}setup.html#health`);
+        if (name === 'body') fm.writeString(at('body.json'), body);
+        if (name === 'guide') Safari.open(`${SITE}setup.html#body`);
         if (name === 'export') { backup = body; await web.evaluateJavaScript(`tsuzuku.toast('この画面を閉じると、保存先を選べます'); 1`); }
       }
       const now = health();
@@ -81,7 +86,7 @@ async function openApp() {
 
 /* ---------- ウィジェット ---------- */
 
-const C = { track: '#bf3a1d', deep: '#96290f', sun: '#ffd23f', ink: '#5c1a08' };
+const C = { track: '#0c131c', deep: '#1f2b3b', fill: '#35e0ff', sun: '#c8ff4d', ink: '#03222b' };
 
 function capsule(ctx, x, y, w, h, color) {
   const p = new Path();
@@ -101,7 +106,7 @@ function pills(week, W, H, { numbers = false, mono = false, labels = true } = {}
     capsule(ctx, x, top, w, h, mono ? new Color('#808080') : new Color(C.deep, d.future ? .55 : 1));
     if (d.min) {
       const f = Math.max(w, h * Math.min(1, d.min / 60));
-      capsule(ctx, x, top + h - f, w, f, week.met && !mono ? new Color(C.sun) : white);
+      capsule(ctx, x, top + h - f, w, f, mono ? white : new Color(week.met ? C.sun : C.fill));
       if (numbers) {
         const s = d.min > 99 ? 10 : 13;
         ctx.setFont(Font.boldSystemFont(s)); ctx.setTextColor(new Color(C.ink)); ctx.setTextAlignedCenter();

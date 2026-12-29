@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="description" content="自分専用の運動記録">
-<!-- 記録を外に送らないための制限：同じ場所のファイル以外とは通信できない -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#bf3a1d">
+<!-- 記録を外に送らないための制限：同じ場所のファイル以外とは通信できない。例外は、ルートに重ねる地図画像（国土地理院）だけ -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cyberjapandata.gsi.go.jp; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0f1a28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="つづく">
@@ -22,11 +22,11 @@
 <main id="view" tabindex="-1"><noscript><p class="empty">このアプリには JavaScript が必要です。</p></noscript></main>
 
 <nav id="nav" aria-label="画面の切り替え">
-  <button data-go="home">ホーム</button>
-  <button data-go="log">履歴</button>
-  <button id="add" data-act="add">記録する</button>
-  <button data-go="grow">成長</button>
-  <button data-go="set">設定</button>
+  <button data-go="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4Z"/></svg>今日</button>
+  <button data-go="log"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.5h16M8 3.5V7M16 3.5V7"/></svg>運動</button>
+  <button id="add" data-act="add" aria-label="記録する"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-go="body"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11Z"/></svg>からだ</button>
+  <button data-go="grow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V9M17 20V4"/></svg>成長</button>
 </nav>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
@@ -69,6 +69,39 @@
       <button type="button" class="plain danger" id="f-del" data-act="delete" hidden>削除</button>
       <button type="submit" class="main">保存する</button>
     </footer>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="me" aria-labelledby="me-title">
+  <form id="m-form" class="form" method="dialog" novalidate>
+    <header><h2 id="me-title">あなたのこと</h2><button type="button" class="plain" data-act="close-me">閉じる</button></header>
+    <div class="pair">
+      <label class="field">身長 cm<input id="m-height" type="number" inputmode="decimal" step="0.1" placeholder="例：170"></label>
+      <label class="field">体重 kg<input id="m-kg" type="number" inputmode="decimal" step="0.1" placeholder="例：65.0"></label>
+      <label class="field">生まれ年（西暦）<input id="m-born" type="number" inputmode="numeric" placeholder="例：1985"></label>
+    </div>
+    <fieldset class="chips three"><legend>性別（基礎代謝の計算に使います）</legend>
+      <label><input type="radio" name="sex" value="m"><span>男性</span></label>
+      <label><input type="radio" name="sex" value="f"><span>女性</span></label>
+      <label><input type="radio" name="sex" value="x"><span>答えない</span></label>
+    </fieldset>
+    <p class="note">このスマホの中だけに保存します。</p>
+    <p class="error" id="m-error" role="alert" hidden></p>
+    <footer><button type="submit" class="main">保存する</button></footer>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="weigh" aria-labelledby="weigh-title">
+  <form id="w-form" class="form" method="dialog" novalidate>
+    <header><h2 id="weigh-title">体重を記録</h2><button type="button" class="plain" data-act="close-weigh">閉じる</button></header>
+    <div class="minutes kilos">
+      <button type="button" data-kg="-0.1" aria-label="0.1kg減らす">−0.1</button>
+      <label><input id="w-kg" type="number" inputmode="decimal" step="0.1" aria-label="体重（kg）"><span>kg</span></label>
+      <button type="button" data-kg="0.1" aria-label="0.1kg増やす">＋0.1</button>
+    </div>
+    <p class="error" id="w-error" role="alert" hidden></p>
+    <label class="field">日付<input id="w-date" type="date" required></label>
+    <footer><button type="button" class="plain danger" id="w-del" data-act="unweigh" hidden>この日の体重を消す</button><button type="submit" class="main">保存する</button></footer>
   </form>
 </dialog>
 
