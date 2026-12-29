@@ -111,7 +111,7 @@ section > h2 { margin-bottom: 10px; }
 .axis span { white-space: nowrap; }
 .keys { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: 13px; color: var(--soft); list-style: none; }
 .keys i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; background: var(--mark); vertical-align: -1px; } .keys .off { background: var(--mark-off); } .keys .goal { height: 2px; width: 16px; border-radius: 0; background: var(--ink); vertical-align: 4px; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; } th, td { padding: 9px 4px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; } th:first-child { text-align: left; } thead th { font-size: 13px; color: var(--soft); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; } th, td { padding: 9px 4px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; } th:first-child { text-align: left; } thead th { font-size: 13px; color: var(--soft); } .keep { font-size: 14px; word-break: keep-all; }
 
 /* 節目のゼッケン */
 h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 600; color: var(--soft); }

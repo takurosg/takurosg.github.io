@@ -1,5 +1,5 @@
 // tsuzuku-main（build.mjs が作るファイル。直すときは main.src.js か logic.js を）
-const VERSION = '91b699668b04';
+const VERSION = '8c8f66092a59';
 const L = (() => {
 // 画面に依存しない計算だけを置く。テストは logic.test.mjs。
 
