@@ -1,5 +1,5 @@
 // オフラインでも開けるようにする。ファイルを変えたら VERSION を上げる。
-const VERSION = 'fit-4';
+const VERSION = 'fit-5';
 const FILES = ['./', 'style.css', 'app.js', 'logic.js', 'body.js', 'bodyui.js', 'plan.js', 'planui.js', 'manifest.webmanifest', 'numerals.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

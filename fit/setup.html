@@ -101,19 +101,20 @@ pre { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(-
 <label class="check"><input type="checkbox" id="c6">できた</label></section>
 
 <section id="body"><h2>7. 心拍・睡眠・歩数も取り込む（なくてもOK）</h2>
-<p>手順5の「つづく取り込み」を開き、「繰り返しの終了」と「Run Script」の<strong>間</strong>に、次を足します。</p>
+<p>手順5で入るのは、運動1回ごとの記録です。1日の歩数、ふだんの心拍、睡眠は、iPhoneの「ヘルスケア」から別に取り込みます。</p>
+<p>手順5の「つづく取り込み」を開き、「繰り返しの終了」と「Run Script」の<strong>間</strong>に、次を上から順に足します。</p>
 <ol>
-<li>「ヘルスケア」で検索して <strong>ヘルスケアサンプルを検索</strong> を種類ごとに追加し、それぞれ設定する
-<table><thead><tr><th>種類</th><th>期間</th><th>グループ</th></tr></thead><tbody>
+<li><strong>ヘルスケアサンプルを検索</strong> を4つ足し、上から順に1つずつ設定する（「ヘルスケア」で検索すると出ます）
+<table class="keep"><thead><tr><th>種類</th><th>開始日</th><th>グループ</th></tr></thead><tbody>
 <tr><th>歩数</th><td>過去14日</td><td>日</td></tr>
-<tr><th>アクティブエネルギー</th><td>過去14日</td><td>日</td></tr>
+<tr><th>アクティブ<wbr>エネルギー</th><td>過去14日</td><td>日</td></tr>
 <tr><th>心拍数</th><td>過去1日</td><td>なし</td></tr>
 <tr><th>睡眠</th><td>過去7日</td><td>なし</td></tr>
-<tr><th>体重（体重計がヘルスケアにつながる場合だけ）</th><td>過去30日</td><td>なし</td></tr>
 </tbody></table>
-<p class="note">並べ替えはどれも「開始日」にします。上限はオフのままにします。</p></li>
-<li><strong>テキスト</strong> を追加し、下のひな形を貼る<div class="row"><button class="sub" data-copy="template2">ひな形をコピー</button></div>
+<p class="note">並べ替えはどれも「開始日」、上限はオフにします。体重計がヘルスケアにつながっているなら、5つ目に「体重・過去30日・なし」も足します。</p></li>
+<li><strong>テキスト</strong> を1つ足し、下のひな形を貼る<div class="row"><button class="sub" data-copy="template2">ひな形をコピー</button></div>
 <pre id="template2">
+
 歩数の日時=
 歩数の値=
 消費の日時=
@@ -124,11 +125,26 @@ pre { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(-
 睡眠の終了=
 睡眠の値=
 体重の日時=
-体重の値=</pre>
-<p class="note">いちばん上の空いた行に「繰り返しの結果」を入れます。各「=」の後ろには、対応する検索結果を入れます。入れた項目を押して、日時・開始は「開始日」、終了は「終了日」、値は「値」を選びます。</p></li>
-<li><strong>Run Script</strong> の「繰り返しの結果」が入っている欄を、いま作った「テキスト」に変える</li>
+体重の値=</pre></li>
+<li>テキストの <strong>いちばん上の空いた行</strong> にカーソルを置き、「変数を選択」から <strong>繰り返しの結果</strong> を入れる</li>
+<li>各「=」のすぐ後ろにカーソルを置き、「変数を選択」を押す。画面を上に動かし、<strong>その種類の検索のすぐ下</strong> にある青い「ヘルスケアサンプル」を選ぶ。入った青い部品を押して、下の表の項目を選ぶ
+<table class="keep"><thead><tr><th>行</th><th>検索</th><th>選ぶもの</th></tr></thead><tbody>
+<tr><th>歩数の日時</th><td>歩数</td><td>開始日</td></tr>
+<tr><th>歩数の値</th><td>歩数</td><td>値</td></tr>
+<tr><th>消費の日時</th><td>アクティブ<wbr>エネルギー</td><td>開始日</td></tr>
+<tr><th>消費の値</th><td>アクティブ<wbr>エネルギー</td><td>値</td></tr>
+<tr><th>心拍の日時</th><td>心拍数</td><td>開始日</td></tr>
+<tr><th>心拍の値</th><td>心拍数</td><td>値</td></tr>
+<tr><th>睡眠の開始</th><td>睡眠</td><td>開始日</td></tr>
+<tr><th>睡眠の終了</th><td>睡眠</td><td>終了日</td></tr>
+<tr><th>睡眠の値</th><td>睡眠</td><td>値</td></tr>
+<tr><th>体重の日時</th><td>体重</td><td>開始日</td></tr>
+<tr><th>体重の値</th><td>体重</td><td>値</td></tr>
+</tbody></table>
+<p class="note">青い部品は、どの検索のものも同じ名前で出ます。取り違えないよう、必ず検索のすぐ下のものを選んでください。体重を足していなければ、体重の2行は空のままで大丈夫です。</p></li>
+<li><strong>Run Script</strong> の「繰り返しの結果」が入っている欄を押し、それを消して、いま作った <strong>テキスト</strong> を入れる</li>
 </ol>
-<p class="ok">「▶」を押して「運動◯件とからだのデータ◯日分を受け取りました」と出れば成功です。「つづく」の「からだ」に数字が出ます。</p>
+<p class="ok">「▶」を押して「運動◯件とからだのデータ◯日分を受け取りました」と出れば成功です。「つづく」の「からだ」に数字が出ます。「読めませんでした」と出た種類は、日時と値で別の検索を選んでいないか確かめてください。</p>
 <p class="note">血中酸素・ストレス・睡眠の深さは、ヘルスケアに届かない場合があります。そのときは「つづく」の「設定」から、Xiaomi の書き出しファイルを読み込んでください。</p>
 <label class="check"><input type="checkbox" id="c7">できた</label></section>
 
