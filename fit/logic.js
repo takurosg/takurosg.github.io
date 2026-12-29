@@ -269,10 +269,22 @@ export function parseBandCSV(src) {
   return { items, unreadable };
 }
 
+// mi は「開始時刻（UNIX秒）-出どころ」。CSV とヘルスケアの両方から同じ運動が来ても、開始が2分以内なら同じとみなす
+const startOf = mi => Number(/^\d{9,11}(?=-)/.exec(mi)?.[0]) || 0;
+function knownStarts(state) {
+  const list = [...state.items.map(i => i.mi).filter(Boolean), ...state.skip];
+  const ids = new Set(list), starts = list.map(startOf).filter(Boolean);
+  return {
+    has: mi => ids.has(mi) || (startOf(mi) > 0 && starts.some(s => Math.abs(s - startOf(mi)) <= 120)),
+    add: mi => { ids.add(mi); if (startOf(mi)) starts.push(startOf(mi)); },
+  };
+}
+export const newBand = (state, incoming) => { const k = knownStarts(state); return incoming.filter(b => !k.has(b.mi)); };
+
 // 同じ日・同じ種目の手入力があれば重複させず、数値だけバンドの値にする（メモ・きつさは残す）
 export function mergeBand(state, incoming) {
   const items = state.items.map(i => ({ ...i }));
-  const known = new Set([...items.map(i => i.mi).filter(Boolean), ...state.skip]);
+  const known = knownStarts(state);
   let added = 0, merged = 0, already = 0;
   for (const b of incoming) {
     if (known.has(b.mi)) { already++; continue; }
@@ -288,6 +300,33 @@ export function mergeBand(state, incoming) {
     } else { items.push({ ...b }); added++; }
   }
   return { state: { ...state, items }, added, merged, already };
+}
+
+/* ---------- 週のひとこと（アプリとウィジェットで共通） ---------- */
+
+export function sayWeek(state, ws, today) {
+  if (!state.items.length) return 'まずは1回。1分でも、1回は1回。';
+  if (ws.met) return ws.streak > 1 ? `目標達成。${ws.streak}週連続です。` : '今週の目標、達成です。';
+  const need = ws.goal - ws.done, left = 7 - daysBetween(ws.cur, today);
+  const base = `あと${need}日で目標達成。`;
+  if (ws.streak) return `${base}${ws.streak}週連続中です。`;
+  const free = left - (state.items.some(i => i.date === today) ? 1 : 0);
+  return need <= free ? base : '今週は体をならす週。1回できれば十分です。';
+}
+
+// iPhone のウィジェット用。まだアプリに入っていないヘルスケアの運動も足して見せる
+export function widgetData(rawState, health, today) {
+  const { state } = mergeBand(cleanState(rawState), health.map(cleanItem).filter(Boolean));
+  const ws = weekStats(state, today);
+  const min = {};
+  for (const i of state.items) min[i.date] = (min[i.date] || 0) + i.min;
+  return {
+    done: ws.done, goal: ws.goal, met: ws.met, streak: ws.streak, say: sayWeek(state, ws, today),
+    days: ['月', '火', '水', '木', '金', '土', '日'].map((label, k) => {
+      const date = addDays(ws.cur, k);
+      return { label, min: min[date] || 0, today: date === today, future: date > today };
+    }),
+  };
 }
 
 // バックアップの読み込み。今ある記録は消さず、ない分だけ足す。

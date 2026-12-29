@@ -126,3 +126,22 @@ test('いつもの：回数の多い順', () => {
   const f = L.favourites([it(today), it(today), it(today, { type: 'gym', min: 20 })]);
   assert.deepEqual(f.map(x => [x.type, x.min]), [['walk', 30], ['gym', 20]]);
 });
+
+test('ヘルスケアとCSVから同じ運動が来ても1件', () => {
+  const { items } = L.parseBandCSV(csv);
+  const hk = L.cleanItem({ date: '2026-12-20', type: 'run', min: 25, mi: `${t0 + 40}-health` });
+  const a = L.mergeBand(L.emptyState(), items).state;
+  assert.equal(L.mergeBand(a, [hk]).already, 1);
+  assert.equal(L.newBand(a, [hk]).length, 0);
+  assert.equal(L.newBand(a, [{ ...hk, mi: `${t0 + 600}-health` }]).length, 1);
+  assert.equal(L.newBand({ ...L.emptyState(), skip: [hk.mi] }, [hk]).length, 0, '消したものは戻さない');
+});
+
+test('ウィジェット用のデータ', () => {
+  const s = st([it('2026-12-28')], 2);
+  const w = L.widgetData(s, [{ date: today, type: 'run', min: 25, mi: '1798500000-health' }], today);
+  assert.deepEqual([w.done, w.goal, w.met, w.streak], [2, 2, true, 1]);
+  assert.deepEqual(w.days.map(d => d.min), [30, 25, 0, 0, 0, 0, 0]);
+  assert.deepEqual([w.days[1].today, w.days[2].future], [true, true]);
+  assert.equal(L.widgetData(null, [], today).done, 0);
+});

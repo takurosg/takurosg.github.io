@@ -1,0 +1,54 @@
+name: iPhoneアプリ
+on:
+  push:
+    branches: [master, 'claude/**']
+    paths: ['ios/**', 'fit/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: ios
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [TsuzukuTests, TsuzukuUITests]
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: シミュレータでテスト
+        run: |
+          mkdir -p /tmp/tsuzuku-shots
+          xcodebuild -version
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          k=max((k for k in d if 'iOS' in k and any('iPhone' in x['name'] for x in d[k])), key=lambda k:[int(n) for n in k.split('iOS-')[1].split('-')])
+          print(next(x['udid'] for x in d[k] if 'iPhone' in x['name']))")
+          xcrun simctl list devices | grep "$id"
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" > /dev/null
+          set -o pipefail
+          xcodebuild test -project Tsuzuku.xcodeproj -scheme Tsuzuku -only-testing:${{ matrix.suite }} \
+            -destination "id=$id" -derivedDataPath /tmp/dd 2>&1 | tee /tmp/tsuzuku-shots/log.txt | grep -E "error:|warning: .*(swift|entitle)|Test Case|\*\* |failed|XCTAssert" 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.suite }}
+          path: /tmp/tsuzuku-shots
+  device:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 実機用にビルド（署名なし）
+        run: |
+          set -o pipefail
+          xcodebuild build -project Tsuzuku.xcodeproj -scheme Tsuzuku -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: |\*\* "
+          ls -R /tmp/dd/Build/Products/Release-iphoneos/Tsuzuku.app | head -40
