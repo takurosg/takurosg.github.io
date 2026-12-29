@@ -65,7 +65,7 @@ pre { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(-
 <ol>
 <li><strong>Find Workout</strong>（「workout」で検索し、Actionsのものを選ぶ）<br>並べ替えを開始日の新しい順、上限を30件にする。選べなければそのままで構いません</li>
 <li><strong>各項目を繰り返す</strong><br>対象が、1の結果になっているか確かめる</li>
-<li><strong>テキスト</strong>（「繰り返す」と「繰り返しの終了」の間に入れる）<br>下のひな形を貼り、各「=」の後ろに「繰り返し項目」を入れる。入れた項目を押すと、種類・開始日などの中身を選べます<div class="row"><button class="sub" data-copy="template">ひな形をコピー</button></div>
+<li><strong>テキスト</strong>（「繰り返す」と「繰り返しの終了」の間に入れる）<br>下のひな形を貼る。各「=」のすぐ後ろにカーソルを置き、キーボードの上の「繰り返し項目」を押す（なければ「変数を選択」から選ぶ）。青い部品が入るので、それを押して、下の表の項目を選ぶ<div class="row"><button class="sub" data-copy="template">ひな形をコピー</button></div>
 <pre id="template">種目=
 開始=
 終了=
@@ -73,8 +73,17 @@ pre { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(-
 距離=
 カロリー=
 心拍=</pre>
-<p class="note">種目はType、開始はStart Date、終了はEnd Date、時間はDuration。必須は種目と開始、それに終了か時間のどちらか。残りは、選べる項目がなければ空のままで大丈夫です。開始日が選べないときは、先に進まず、選べる項目の一覧の画面を送ってください。</p></li>
-<li><strong>Run Script</strong>（Scriptableのもの。「繰り返しの終了」の下に入れる）<br>Script は <strong>つづく</strong>、Parameter は「繰り返しの結果」。Open When Run（版によっては Run In App）はオフ</li>
+<table><thead><tr><th>行</th><th>選ぶもの</th></tr></thead><tbody>
+<tr><th>種目</th><td>Workout Type</td></tr>
+<tr><th>開始</th><td>Start Date</td></tr>
+<tr><th>終了</th><td>End Date</td></tr>
+<tr><th>時間</th><td>Duration</td></tr>
+<tr><th>距離</th><td>Total Distance</td></tr>
+<tr><th>カロリー</th><td>Active Calories (kcal)</td></tr>
+<tr><th>心拍</th><td>Average Heart Rate (bpm)</td></tr>
+</tbody></table>
+<p class="note">「Type」などの文字を自分で打ち込んでも動きません。青い部品になっていれば正解です。「単位」はデフォルトのままで大丈夫です。</p></li>
+<li><strong>Run Script</strong>（Scriptableのもの。「繰り返しの終了」の下に入れる）<br>薄い青の「Script」を押して <strong>つづく</strong> を選ぶ。Input Type を <strong>Text</strong> に変え、出てきた欄に「繰り返しの結果」を入れる。「実行時に開く」はオフ。ほかはそのまま</li>
 </ol>
 <p>名前を <strong>つづく取り込み</strong> に変えて「▶」を押します。許可を聞かれたら、すべて許可してください。</p>
 <p class="ok">「運動◯件を受け取りました」と出るか、「つづく」に運動が入っていれば成功です。だめなときは「つづく」の「設定 → ヘルスケアとの連携」に届いた内容が出るので、その画面を送ってください。</p>
@@ -115,7 +124,7 @@ pre { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(-
 体重の日時=
 体重の値=</pre>
 <p class="note">いちばん上の空いた行に「繰り返しの結果」を入れます。各「=」の後ろには、対応する検索結果を入れます。入れた項目を押して、日時・開始は「開始日」、終了は「終了日」、値は「値」を選びます。</p></li>
-<li><strong>Run Script</strong> の Parameter を、いま作った「テキスト」に変える</li>
+<li><strong>Run Script</strong> の「繰り返しの結果」が入っている欄を、いま作った「テキスト」に変える</li>
 </ol>
 <p class="ok">「▶」を押して「運動◯件とからだのデータ◯日分を受け取りました」と出れば成功です。「つづく」の「からだ」に数字が出ます。</p>
 <p class="note">血中酸素・ストレス・睡眠の深さは、ヘルスケアに届かない場合があります。そのときは「つづく」の「設定」から、Xiaomi の書き出しファイルを読み込んでください。</p>
