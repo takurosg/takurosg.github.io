@@ -72,7 +72,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt
 function installCard() {
   if (standalone) return '';
   if (installPrompt) return `<div class="install"><h2>ホーム画面に置くと、アプリとして開けます</h2><button class="main" data-act="install">ホーム画面に追加</button></div>`;
-  if (ios) return `<div class="install"><h2>使い始める前に、ホーム画面へ追加</h2><p>Safari の共有ボタンから「ホーム画面に追加」。Safari で付けた記録は、追加したアプリには引き継がれません。</p></div>`;
+  if (ios) return `<div class="install"><h2>使い始める前に、ホーム画面へ追加</h2><p>Safari の共有ボタン（見当たらなければ「…」の中）を押し、「ホーム画面に追加」を選びます。Safari で付けた記録は、追加したアプリには引き継がれません。</p></div>`;
   return '';
 }
 
